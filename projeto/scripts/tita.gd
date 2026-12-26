@@ -35,7 +35,7 @@ func _physics_process(dt: float) -> void:
 			for l in [["_e", 1.0], ["_d", -1.0]]: _r("braco" + l[0], -1.35, 0, .5 * l[1]); _r("antebraco" + l[0], -.3)
 			_r("coluna", .62); _r("peito", .30); _r("cabeca", .35); _r("coxa_e", -.7); _r("coxa_d", -.5)
 	for l in _luzes: l.visible = joga
-	var q := (_esq.global_transform * _esq.get_bone_global_pose(_o["cabeca"])).basis.orthonormalized(); _forma.global_transform = Transform3D(q, no_rosto(Vector3(0, 1.5, .055))) # a colisão acompanha a cabeça
+	var giro := (_esq.global_transform * _esq.get_bone_global_pose(_o["cabeca"])).basis.orthonormalized(); _forma.global_transform = Transform3D(giro, no_rosto(Vector3(0, 1.5, .055))) # a colisão acompanha a cabeça
 	if _raio >= 0:
 		_raio += dt; _mat.set_shader_parameter("furia", 2.5 + sin(_raio * 40) * .8)
 		if _raio > 1.0:
