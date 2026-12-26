@@ -31,7 +31,7 @@ func rodar(nivel) -> void:
 		else:
 			await esp(.5); if not Rede.ativo: pular()
 		ok(await ate(func(): return is_instance_valid(fz) and fz._pede.visible and p._pede == passo, 60), "pede para todos apertarem (%d)" % passo); await esp(.6)
-		if Rede.cliente(): await esp(.8)
+		if Rede.cliente(): await esp(3.5 if passo == 1 else .8) # o host mede antes que sozinho não basta
 		elif Rede.ativo and passo == 1: Input.action_press("atirar"); await esp(1.0); ok(p.passo < 1 and p._quantos == 1, "sozinho não basta: espera o amigo")
 		Input.action_press("atirar"); if not Rede.ativo: await esp(.5); await foto("3_%d_aperta" % passo)
 		ok(await ate(func(): return p.passo >= passo, 25), "todos juntos (%d)" % passo); await ate(func(): return not fz._pede.visible, 3); Input.action_release("atirar")
