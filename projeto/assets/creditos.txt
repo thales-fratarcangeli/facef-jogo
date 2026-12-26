@@ -1,0 +1,20 @@
+FACEF - CRÉDITOS
+
+Modelos 3D (Creative Commons Atribuição, CC BY 4.0; adaptados para o jogo)
+Helicóptero UH-60 Black Hawk: manilov.ap (Sketchfab)
+Bomba de gasolina: sixpence (Sketchfab)
+Escopeta Remington M31: minghau (Sketchfab)
+Máquina de lanches: Emanuel Silva (Sketchfab)
+Prateleiras da loja: jimbogies (Sketchfab)
+Caixa registradora: 3DDomino (Sketchfab)
+Roupas de Elvaerwyn: elvs hooded sweat jacket1, elvs jeans straight leg, elvs male flat cap1, elvs male shirt untucked bd1, elvs male trouser (comunidade MakeHuman)
+Roupas de Mindfront (Sweden): mindfront helmet kz45, mindfront male trousers 1, mindfront male trousers 2 (comunidade MakeHuman)
+Roupas de punkduck: punkduck male classic jeans (comunidade MakeHuman)
+Licença: creativecommons.org/licenses/by/4.0
+
+Domínio público (CC0), com agradecimento
+Corpos, rostos e roupas: MakeHuman / MPFB e comunidade
+Objetos e texturas: Poly Haven
+Efeitos sonoros: Freesound, coleção FSD50K (somente CC0)
+
+Motor: Godot Engine (licença MIT) - godotengine.org/license

@@ -1,0 +1,644 @@
+{
+"p01": [
+"wilson",
+"Ó, parada de quinze minutos. Banheiro é lá dentro. As armas ficam no ônibus, que aqui é lugar de família."
+],
+"p02": [
+"talao",
+"Wilson, você tá fumando do lado da bomba de gasolina."
+],
+"p03": [
+"wilson",
+"Eu fumo aqui desde oitenta e sete. Nunca explodiu nada. Quase nunca.",
+"Eu fumo aqui desde 87. Nunca explodiu nada. Quase nunca."
+],
+"p04": [
+"ceo",
+"Tá. Reunião rápida. Alguém me explica por que um livro azul quer matar a gente?"
+],
+"p05": [
+"china",
+"Gente, eu fui possuído. Eu tive quatro braços. Quatro! E nenhum coçava as minhas costas."
+],
+"p06": [
+"positanga",
+"E você tá normal agora?"
+],
+"p07": [
+"china",
+"Tô. Só fiquei com uma vontade estranha de cobrar mensalidade."
+],
+"p08": [
+"apu",
+"Isso não é assombração, é cobrança. Alguém tá lucrando com isso, companheiros."
+],
+"p09": [
+"liro",
+"Negativo. Aquilo não é bicho comum. Aquilo foi fabricado. Eu já vi coisa parecida no quartel."
+],
+"p10": [
+"talao",
+"Então cada um sabe um pedaço. Vamos entrar, comer alguma coisa e juntar as pistas."
+],
+"p11": [
+"positanga",
+"Só uma coisa. A gente vai deixar todas as armas no ônibus?"
+],
+"p12": [
+"ceo",
+"Relaxa. O que pode acontecer num posto de gasolina?"
+],
+"c_talao_1": [
+"talao",
+"Eu li o contrato da matrícula de novo. Cláusula treze, letrinha miúda."
+],
+"c_talao_2": [
+"talao",
+"O aluno oferece a própria alma como garantia. E eu assinei sem ler."
+],
+"c_liro_1": [
+"liro",
+"No quartel tinha um arquivo lacrado. Projeto Facef. Um laboratório embaixo da faculdade."
+],
+"c_liro_2": [
+"liro",
+"Eles injetavam um composto nos livros. Chamavam só de... composto vê.",
+"Eles injetavam um composto nos livros. Chamavam só de... Composto V."
+],
+"c_apu_1": [
+"apu",
+"O sindicato guardou uma lista de alunos desaparecidos. Quarenta anos de sumiço."
+],
+"c_apu_2": [
+"apu",
+"Os últimos seis nomes são os nossos. Com a data de hoje."
+],
+"c_china_1": [
+"china",
+"Quando ele tava dentro de mim, eu ouvi os pensamentos dele."
+],
+"c_china_2": [
+"china",
+"Ele não tava sozinho. Tem um pequeno. Um filhote. E ele tava com fome."
+],
+"c_ceo_1": [
+"ceo",
+"Eu segui o dinheiro. Toda mensalidade cai na mesma conta."
+],
+"c_ceo_2": [
+"ceo",
+"Wilson Combustíveis. É este posto aqui, cara. Este posto!"
+],
+"c_positanga_1": [
+"positanga",
+"A minha joia brilha quando tem coisa do Facef por perto. Desde que a gente parou, ela não apaga."
+],
+"c_positanga_2": [
+"positanga",
+"E ela brilha mais forte virada para o ônibus."
+],
+"c_wilson_1": [
+"wilson",
+"Quer um cigarro? Não? Melhor. Isso mata."
+],
+"c_wilson_2": [
+"wilson",
+"Tá me olhando assim por quê? Eu era o zelador do laboratório, garoto. Eu vi aquilo nascer."
+],
+"c_wilson_3": [
+"wilson",
+"Um dia eu conto o que eu trouxe de lá. Se der tempo."
+],
+"e01": [
+"positanga",
+"Gente... a joia tá ficando vermelha."
+],
+"e02": [
+"wilson",
+"O meu ônibus!"
+],
+"e03": [
+"talao",
+"As armas estavam lá dentro!"
+],
+"e04": [
+"facefinho",
+"O papai mandou cobrar vocês."
+],
+"e05": [
+"ceo",
+"Olha, que bonitinho. Espera. Ele tem dente."
+],
+"e06": [
+"liro",
+"Sem arma, então vai na mão! Vem!"
+],
+"b_talao": [
+"talao",
+"Acerta a lombada dele!"
+],
+"b_ceo": [
+"ceo",
+"Eu pago quem derrubar ele!"
+],
+"b_china": [
+"china",
+"Cuidado! Ele morde!"
+],
+"b_apu": [
+"apu",
+"Vai, companheiro! Acerta ele!"
+],
+"b_liro": [
+"liro",
+"Guarda alta! Soco de direita!"
+],
+"b_positanga": [
+"positanga",
+"Ele não cansa nunca?"
+],
+"v01": [
+"wilson",
+"Chega! Vocês vão morrer na unha desse jeito."
+],
+"v02": [
+"wilson",
+"Quarenta anos eu guardei isso no maço de cigarro. Composto vê. A mesma coisa que fez ele.",
+"Quarenta anos eu guardei isso no maço de cigarro. Composto V. A mesma coisa que fez ele."
+],
+"v03": [
+"talao",
+"Isso é seguro?"
+],
+"v04": [
+"wilson",
+"Não. Toma logo."
+],
+"v05": [
+"apu",
+"Companheiros... eu tô flutuando."
+],
+"v06": [
+"china",
+"De novo não! Ah... espera aí. Isso é bom!"
+],
+"v07": [
+"liro",
+"Agora a conta é dele."
+],
+"f01": [
+"facefinho",
+"Eu também quero isso!"
+],
+"f02": [
+"facefao",
+"Agora eu sou grande."
+],
+"w01": [
+"ceo",
+"Acabou?"
+],
+"w02": [
+"wilson",
+"Acabou nada. Esse aí era só o filho."
+],
+"w03": [
+"positanga",
+"Então... cadê a mãe?"
+],
+"o01": [
+"talao",
+"Corre! Ele não vai ficar no chão muito tempo!"
+],
+"o02": [
+"ceo",
+"Todo mundo pro ônibus! Já tá ligado!"
+],
+"o03": [
+"china",
+"Que barulho foi esse?",
+"...Que barulho foi esse?"
+],
+"o04": [
+"apu",
+"Ele ficou gigante!",
+"ELE FICOU GIGANTE!"
+],
+"o05": [
+"positanga",
+"Acelera! Acelera!",
+"ACELERA! ACELERA!"
+],
+"h01": [
+"liro",
+"Aqui é o Liro. Traz o helicóptero e explode tudo!"
+],
+"h02": [
+"soldado",
+"Alvo na mira! Manda bala!",
+"ALVO NA MIRA! MANDA BALA!"
+],
+"i01": [
+"ceo",
+"Acabou? A gente matou ele?"
+],
+"i02": [
+"china",
+"Tá mortinho, gente. Pode vir!"
+],
+"i03": [
+"china",
+"Ué. Que negócio é esse no meu pé?",
+"...Ué. Que negócio é esse no meu pé?"
+],
+"i04": [
+"china",
+"Tira! Tira isso de mim!",
+"TIRA! TIRA ISSO DE MIM!"
+],
+"i05": [
+"facefao",
+"O China morreu. Agora, nós somos o Facéfi.",
+"O CHINA MORREU. AGORA... NÓS SOMOS O FACEF."
+],
+"i06": [
+"apu",
+"As motos! Corre! Corre!",
+"AS MOTOS! CORRE! CORRE!"
+],
+"a01": [
+"apu",
+"Companheiros! Hoje quem paga a conta é o Facéfi!",
+"Companheiros! Hoje quem paga a conta é o Facef!"
+],
+"s01": [
+"talao",
+"Agora eu quero ver, Facéfi.",
+"Agora eu quero ver, Facef."
+],
+"k_talao": [
+"talao",
+"Esse olho é meu."
+],
+"r_talao": [
+"talao",
+"Agora a conversa é outra, Facéfi.",
+"Agora a conversa é outra, Facef."
+],
+"k_liro": [
+"liro",
+"Esse olho é meu."
+],
+"r_liro": [
+"liro",
+"Agora a conversa é outra, Facéfi.",
+"Agora a conversa é outra, Facef."
+],
+"k_apu": [
+"apu",
+"Esse olho é meu."
+],
+"r_apu": [
+"apu",
+"Agora a conversa é outra, Facéfi.",
+"Agora a conversa é outra, Facef."
+],
+"k_china": [
+"china",
+"Esse olho é meu."
+],
+"r_china": [
+"china",
+"Agora a conversa é outra, Facéfi.",
+"Agora a conversa é outra, Facef."
+],
+"k_ceo": [
+"ceo",
+"Esse olho é meu."
+],
+"r_ceo": [
+"ceo",
+"Agora a conversa é outra, Facéfi.",
+"Agora a conversa é outra, Facef."
+],
+"k_positanga": [
+"positanga",
+"Esse olho é meu."
+],
+"r_positanga": [
+"positanga",
+"Agora a conversa é outra, Facéfi.",
+"Agora a conversa é outra, Facef."
+],
+"x_talao": [
+"talao",
+"Fora, Facéfi!"
+],
+"x_liro": [
+"liro",
+"Fora, Facéfi!"
+],
+"x_apu": [
+"apu",
+"Fora, Facéfi!"
+],
+"x_china": [
+"china",
+"Fora, Facéfi!"
+],
+"x_ceo": [
+"ceo",
+"Fora, Facéfi!"
+],
+"x_positanga": [
+"positanga",
+"Fora, Facéfi!"
+],
+"n01": [
+"talao",
+"É aqui mesmo? Esse lugar fechou faz vinte anos."
+],
+"n02": [
+"apu",
+"Relaxa. Eu trouxe o gás."
+],
+"n03": [
+"ceo",
+"Cinco minutos. Entrou, filmou, saiu."
+],
+"n04": [
+"positanga",
+"Vai dar tudo certo."
+],
+"n05": [
+"liro",
+"Ninguém encostou nessa porta."
+],
+"n06": [
+"china",
+"Gente... quem escreveu aquilo na lousa?"
+],
+"n07": [
+"talao",
+"Não diga o nome dele. Nome de quem? Do Facéfi?",
+"“Não diga o nome dele”... Nome de quem? Do Facef?"
+],
+"d1_talao": [
+"talao",
+"Memorando da reitoria. O projeto Facef continua no subsolo. Ninguém da secretaria pode saber."
+],
+"d1_liro": [
+"liro",
+"Memorando da reitoria. O projeto Facef continua no subsolo. Ninguém da secretaria pode saber."
+],
+"d1_apu": [
+"apu",
+"Memorando da reitoria. O projeto Facef continua no subsolo. Ninguém da secretaria pode saber."
+],
+"d1_china": [
+"china",
+"Memorando da reitoria. O projeto Facef continua no subsolo. Ninguém da secretaria pode saber."
+],
+"d1_ceo": [
+"ceo",
+"Memorando da reitoria. O projeto Facef continua no subsolo. Ninguém da secretaria pode saber."
+],
+"d1_positanga": [
+"positanga",
+"Memorando da reitoria. O projeto Facef continua no subsolo. Ninguém da secretaria pode saber."
+],
+"d2_talao": [
+"talao",
+"Ficha de matrícula. Aluno transferido para o subsolo. Motivo: mensalidade atrasada."
+],
+"d2_liro": [
+"liro",
+"Ficha de matrícula. Aluno transferido para o subsolo. Motivo: mensalidade atrasada."
+],
+"d2_apu": [
+"apu",
+"Ficha de matrícula. Aluno transferido para o subsolo. Motivo: mensalidade atrasada."
+],
+"d2_china": [
+"china",
+"Ficha de matrícula. Aluno transferido para o subsolo. Motivo: mensalidade atrasada."
+],
+"d2_ceo": [
+"ceo",
+"Ficha de matrícula. Aluno transferido para o subsolo. Motivo: mensalidade atrasada."
+],
+"d2_positanga": [
+"positanga",
+"Ficha de matrícula. Aluno transferido para o subsolo. Motivo: mensalidade atrasada."
+],
+"d3_talao": [
+"talao",
+"Planta do prédio. Tem uma escada escondida atrás da caldeira. Ela desce até um laboratório."
+],
+"d3_liro": [
+"liro",
+"Planta do prédio. Tem uma escada escondida atrás da caldeira. Ela desce até um laboratório."
+],
+"d3_apu": [
+"apu",
+"Planta do prédio. Tem uma escada escondida atrás da caldeira. Ela desce até um laboratório."
+],
+"d3_china": [
+"china",
+"Planta do prédio. Tem uma escada escondida atrás da caldeira. Ela desce até um laboratório."
+],
+"d3_ceo": [
+"ceo",
+"Planta do prédio. Tem uma escada escondida atrás da caldeira. Ela desce até um laboratório."
+],
+"d3_positanga": [
+"positanga",
+"Planta do prédio. Tem uma escada escondida atrás da caldeira. Ela desce até um laboratório."
+],
+"d4_talao": [
+"talao",
+"Um crachá do laboratório, nível cinco. Atrás está escrito: porta da caldeira."
+],
+"d4_liro": [
+"liro",
+"Um crachá do laboratório, nível cinco. Atrás está escrito: porta da caldeira."
+],
+"d4_apu": [
+"apu",
+"Um crachá do laboratório, nível cinco. Atrás está escrito: porta da caldeira."
+],
+"d4_china": [
+"china",
+"Um crachá do laboratório, nível cinco. Atrás está escrito: porta da caldeira."
+],
+"d4_ceo": [
+"ceo",
+"Um crachá do laboratório, nível cinco. Atrás está escrito: porta da caldeira."
+],
+"d4_positanga": [
+"positanga",
+"Um crachá do laboratório, nível cinco. Atrás está escrito: porta da caldeira."
+],
+"e_talao": [
+"talao",
+"Um laboratório debaixo da faculdade. E eu pagando mensalidade pra isso."
+],
+"e_liro": [
+"liro",
+"Instalação secreta. Eu conheço esse cheiro. Todo mundo atento."
+],
+"e_apu": [
+"apu",
+"Então é aqui que eles escondem o dinheiro do povo."
+],
+"e_china": [
+"china",
+"Gente, eu não gostei daqui. Vamos embora?"
+],
+"e_ceo": [
+"ceo",
+"Isso aqui não estava no balanço da empresa."
+],
+"e_positanga": [
+"positanga",
+"A minha joia tá esquentando. Tem alguma coisa aqui embaixo."
+],
+"l1": [
+"talao",
+"Que tanque é esse? Não dá pra ver nada lá dentro."
+],
+"l2": [
+"ceo",
+"Amostra treze. Isso deve valer uma fortuna. Ninguém encosta em nada."
+],
+"l3": [
+"china",
+"Relaxa. Eu só vou apoiar aqui um pouquinho."
+],
+"l4": [
+"liro",
+"China. O que foi que você apertou?"
+],
+"l5": [
+"china",
+"Nada! Quer dizer, estava escrito abrir. Eu achei que era a porta!"
+],
+"l6": [
+"positanga",
+"Gente. Tem um olho olhando pra mim."
+],
+"l7": [
+"apu",
+"Corre, companheirada! Corre!"
+],
+"x01": [
+"wilson",
+"Olha pra cima."
+],
+"x02": [
+"facef",
+"Todos os boletos do mundo. São meus."
+],
+"x03": [
+"liro",
+"Ele tá do tamanho do planeta!"
+],
+"x04": [
+"talao",
+"Então a gente sobe."
+],
+"x05": [
+"positanga",
+"Não faz nem cócega nele!"
+],
+"x06": [
+"apu",
+"Companheiros, a vida dele não desce!"
+],
+"x07": [
+"ceo",
+"Acabou, gente. A firma quebrou."
+],
+"x08": [
+"china",
+"Fui eu que abri o livro. Sou eu que fecho."
+],
+"x09": [
+"talao",
+"China, não!"
+],
+"x10": [
+"china",
+"Eu seguro ele por dentro! Vai!"
+],
+"x11": [
+"talao",
+"Ninguém sai da firma."
+],
+"x12": [
+"facef",
+"O que é isso?"
+],
+"x13": [
+"elias",
+"Oi. Eu sou o Elias."
+],
+"x14": [
+"facef",
+"Eu sou a dívida eterna! Eu sou o fim de todas as coisas!"
+],
+"x15": [
+"elias",
+"Tá."
+],
+"x16": [
+"elias",
+"Ih. Foi com um soco só."
+],
+"x17": [
+"china",
+"Voltei! Que cheiro de coxinha é esse?"
+],
+"x18": [
+"apu",
+"Companheiros... a gente era uma coxinha."
+],
+"x19": [
+"ceo",
+"Parabéns, turma. Dívida quitada."
+],
+"x20": [
+"wilson",
+"E quem é que vai pagar o meu ônibus?"
+],
+"g_talao": [
+"talao",
+"Somos firma!",
+"SOMOS FIRMA!"
+],
+"g_liro": [
+"liro",
+"Somos firma!",
+"SOMOS FIRMA!"
+],
+"g_apu": [
+"apu",
+"Somos firma!",
+"SOMOS FIRMA!"
+],
+"g_china": [
+"china",
+"Somos firma!",
+"SOMOS FIRMA!"
+],
+"g_ceo": [
+"ceo",
+"Somos firma!",
+"SOMOS FIRMA!"
+],
+"g_positanga": [
+"positanga",
+"Somos firma!",
+"SOMOS FIRMA!"
+]
+}

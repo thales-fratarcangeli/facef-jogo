@@ -1,0 +1,44 @@
+# segredos e estado do servidor
+servidor/chaves/
+servidor/endereco.txt
+servidor/registro.txt
+servidor/publicado/
+servidor/instalador/
+servidor/cloudflared
+servidor.json
+# ferramentas baixadas e resultados
+ferramentas/godot/
+ferramentas/venv/
+teste/
+.godot/
+__pycache__/
+*.pyc
+*.zip
+*.tpz
+*.x86_64
+*.exe
+*.pck
+*.ogv
+*.avi
+nohup.out
+servidor/erros/
+# cópias antigas, rascunhos e pastas de teste
+.copia_antes_*/
+.rascunho16/
+.teste_*/
+.versoes_antigas/
+projeto/lancador.pkg
+projeto/versao.json
+# programas e acervos baixados, e o que eles geram
+ferramentas/humanos/baixados/
+ferramentas/humanos/blender
+ferramentas/humanos/blender*/
+ferramentas/humanos/dados/
+ferramentas/humanos/dados2/
+ferramentas/humanos/mpfb_zip/
+ferramentas/humanos/perfil/
+ferramentas/humanos/saida/
+ferramentas/vozes/venv/
+ferramentas/vozes/modelos/
+ferramentas/xvfb/
+*.log
