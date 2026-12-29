@@ -1,6 +1,6 @@
 class_name Satelite extends Node3D
 ## Especial do Talão: notebook, satélite em órbita e um raio que tira metade da vida do Facef. Todos assistem.
-const PALCO := Vector3(-300, 0, -300); const ORBITA := Vector3(-300, 2000, -300); const RECARGA := 90.0; const CENAS := ["satelite", "helicoptero", "protesto"]; const USOS := 2 # vezes no jogo inteiro, mesmo morrendo e renascendo
+const PALCO := Vector3(-300, 0, -300); const ORBITA := Vector3(-300, 2000, -300); const RECARGA := 90.0; const CENAS := ["satelite", "helicoptero", "protesto", "joia", "livro"]; const USOS := 2 # vezes no jogo inteiro, mesmo morrendo e renascendo
 const TERRA := """shader_type spatial; render_mode unshaded, cull_disabled;
 varying vec3 n; varying vec3 mundo; uniform vec3 eixo=vec3(1,0,0); uniform vec3 topo=vec3(0,1,0); uniform float lado=1.0; uniform float racha=0.0;
 float h(vec3 p){ p=fract(p*.3183+.1); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
@@ -91,9 +91,11 @@ func _process(dt: float) -> void:
 	_t += dt; _tc += dt; _treme = move_toward(_treme, 0, dt * 1.1); _cam.global_transform = _de.interpolate_with(_ate, smoothstep(0, 1, clampf(_tc / _dc, 0, 1))); _cam.rotate_object_local(Vector3.RIGHT, sin(_t * 41) * .03 * _treme + sin(_t * 1.3) * .003); _cam.rotate_object_local(Vector3.UP, sin(_t * 33) * .03 * _treme)
 	_poses(dt)
 func _limpar_ceu(fundo: Color, claro: float) -> void:
-	var a: Environment = nivel.amb; _antes = {"fog_enabled": a.fog_enabled, "volumetric_fog_enabled": a.volumetric_fog_enabled, "background_color": a.background_color, "ambient_light_energy": a.ambient_light_energy}
-	a.fog_enabled = false; a.volumetric_fog_enabled = false; a.background_color = fundo; a.ambient_light_energy = claro
-func _devolver_ceu() -> void: for k in _antes: nivel.amb.set(k, _antes[k])
+	var a: Environment = nivel.amb; _antes = {"fog_enabled": a.fog_enabled, "volumetric_fog_enabled": a.volumetric_fog_enabled, "background_color": a.background_color, "ambient_light_energy": a.ambient_light_energy, "ambient_light_color": a.ambient_light_color, "background_mode": a.background_mode, "reflected_light_source": a.reflected_light_source, "sky": a.sky, "fog_sky_affect": a.fog_sky_affect}
+	a.fog_enabled = false; a.volumetric_fog_enabled = false; a.background_color = fundo; a.ambient_light_energy = claro; Ceu.tirar(a)
+func _devolver_ceu() -> void:
+	for k in _antes: nivel.amb.set(k, _antes[k])
+	_antes = {}
 func _poses(dt: float) -> void:
 	_sat.rotate_y(dt * .05); _talao.parado(_t); _talao.r("cabeca", .30); _tecla = move_toward(_tecla, 0, dt * 4)
 	for l in [["_e", 1.0], ["_d", -1.0]]: _talao.r("braco" + l[0], -.38, 0, .10 * l[1]); _talao.r("antebraco" + l[0], -1.18 + (.22 * _tecla if l[1] < 0 else 0.0), -.35 * l[1])

@@ -21,7 +21,7 @@ func mirar(j, p: Vector3) -> void: var d: Vector3 = p - j.camera.global_position
 func pular() -> void: for c in n.onibus.posto.get_children(): if c is PostoCena: c._pulou = true
 func rodar(nivel) -> void:
 	n = nivel; st = n.get_tree(); var args := OS.get_cmdline_user_args(); for a in args: if a.begins_with("--saida="): saida = a.get_slice("=", 1)
-	var j = n.jogador; var luta := "--luta" in args; Posto.dura = 9.0; await esp(1.0)
+	var j = n.jogador; var luta := "--luta" in args; Posto.dura = 400.0 if luta and not "--filma" in args else 9.0; await esp(1.0)
 	if Rede.ativo:
 		ok(await ate(func(): return Rede.remotos.size() > 0, 25), "os dois na partida"); await esp(1.0)
 	if not Rede.cliente():
@@ -66,8 +66,9 @@ func rodar(nivel) -> void:
 				if q == "boleto": ok(n.minis.size() > 0 or Rede.boletos.size() >= 0, "joga boleto"); await esp(1.0)
 				else: ok(j.vida < 100 and j.vida > 70, "%s machuca sem matar (%d)" % [q, j.vida])
 				f.set_physics_process(false); f._mudar(f.E.CACAR); f._prox = 9.0
-		n.limpar_minis(); f._puro = true; f.vida = f.VIDA * .32; f._puro = false; f.dano(9999); ok(f.vida > f.VIDA * .29 and f.estado != f.E.MORTO, "na mão não dá para matar"); f.set_physics_process(true); j.vida = 1e6
+		n.limpar_minis(); f.set_physics_process(true); j.vida = 1e6
 		var p0: Vector3 = f.global_position; j.global_position = Posto.P + Vector3(-12, .05, 12); f._prox = 5.0; f.global_position = Posto.P + Vector3(9, .05, 9); await esp(5.0); ok(Rede.ativo or f.global_position.distance_to(j.global_position) < 6, "persegue e contorna as bombas (%.1f m)" % f.global_position.distance_to(j.global_position)); if false: print(p0)
+		f._puro = true; f.vida = f.VIDA * .32; f._puro = false; f.dano(9999); ok(f.vida > f.VIDA * .29 and f.estado != f.E.MORTO, "na mão não dá para matar"); await esp(.3); ok(n.hud.visible and (p.fase == Posto.F.SOCO or Posto.dura < 10), "ainda lutando"); ok(await ate(func(): return p.fase == Posto.F.COMPOSTO, 5), "a vida acaba e o Wilson entra (%.0f s de luta)" % p._tl)
 	ok(await ate(func(): return n.em_cena and p.fase == Posto.F.COMPOSTO, 40), "Wilson chega com o composto V")
 	if luta and "--filma" not in args: await esp(.6); pular()
 	else: await filma("6_composto", 1.0)

@@ -24,7 +24,7 @@ func _ready() -> void:
 func especial(id: String, t: float, resta := 2, reator := false) -> void:
 	var d: Dictionary = Elenco.L[id]
 	if reator: _esp.text = "%s   Reator Stark %s" % [d.nome, Jogo.tecla("especial")]; _esp.modulate.a = 1.0; return
-	var n: String = {"protesto": "Protesto ×%d" % resta, "joia": "Joia", "satelite": "Satélite ×%d" % resta, "helicoptero": "Helicóptero ×%d" % resta, "livro": "Livro do Anti-FACEF", "mercado": "Touro e urso"}.get(d.especial, "")
+	var n: String = {"protesto": "Protesto ×%d" % resta, "joia": "Lua ×%d" % resta, "satelite": "Satélite ×%d" % resta, "helicoptero": "Helicóptero ×%d" % resta, "livro": "Submundo ×%d" % resta, "mercado": "Touro e urso"}.get(d.especial, "")
 	_esp.text = d.nome if n == "" else "%s   %s %s" % [d.nome, n, ("" if d.especial in Satelite.CENAS and resta <= 0 else Jogo.tecla("especial")) if t <= 0 else "%ds" % ceili(t)]; _esp.modulate.a = 1.0 if t <= 0 and (not d.especial in Satelite.CENAS or resta > 0) else .55
 func saude(v: float, comida: String, n: int) -> void:
 	_vida.value = lerpf(_vida.value, v, .2); _vn.text = "%d" % ceili(v); (_vida.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = Color(.75, .10, .06) if v < 35 else Color(.55, .62, .22).lerp(Color(.80, .42, .10), 1 - (v - 35) / 65)
@@ -75,7 +75,7 @@ func _menu() -> void:
 	sd.selected = maxi(0, ls.find(Jogo.op.saida)); sd.item_selected.connect(func(i): Jogo.op.saida = ls[i]; Jogo.escolher_saida(); Jogo.tocar("tiro", 0)); _linha(v, "Saída de som", sd)
 	_barra(v, "Brilho", "brilho", .6, 1.8); _barra(v, "Volume", "volume", 0, 1); _barra(v, "Sensibilidade do mouse", "sens_mouse", .2, 3); _barra(v, "Sensibilidade do controle", "sens_controle", .2, 3)
 	var mu := CheckButton.new(); mu.button_pressed = Jogo.op.mudo; mu.toggled.connect(func(x): if x != Jogo.op.mudo: Jogo.mudar_mudo(x)); Jogo.mudo_mudou.connect(func(): if is_instance_valid(mu): mu.set_pressed_no_signal(Jogo.op.mudo)); _linha(v, "Mudo", mu)
-	_chave(v, "Enviar erros ao criador", "relatar"); _chave(v, "Terceira pessoa", "terceira"); _chave(v, "Inverter eixo Y", "inverter_y"); _chave(v, "Vibração", "vibracao"); _chave(v, "Tela cheia", "tela_cheia")
+	_chave(v, "Enviar erros ao criador", "relatar"); _chave(v, "Terceira pessoa", "terceira"); _chave(v, "Desfoque de movimento", "desfoque"); _chave(v, "Inverter eixo Y", "inverter_y"); _chave(v, "Vibração", "vibracao"); _chave(v, "Tela cheia", "tela_cheia")
 	_botao(v, "Trocar personagem", func(): Jogo.salvar(); Jogo.ir("selecao"))
 	_botao(v, "Sair do jogo", func(): Jogo.salvar(); get_tree().quit())
 func _botao(v: Control, t: String, f: Callable) -> Button:

@@ -13,7 +13,7 @@ func _ready() -> void:
 func lugar() -> Vector3: return Onibus.B + Vector3(1.8 if Rede.cliente() else -1.8, .05, -4)
 func comecar() -> void:
 	## Chamado pela cutscene quando ela termina (ou é pulada).
-	bus.sair_do_onibus(); bus.vel = VEL; bus._v = VEL; var j = nivel.jogador; j.collision_mask = 1 | 32
+	bus.sair_do_onibus(); bus.cidade.rua(bus); bus.vel = VEL; bus._v = VEL; var j = nivel.jogador; j.collision_mask = 1 | 32
 	var g := StaticBody3D.new(); g.collision_layer = 32; g.collision_mask = 0; add_child(g); var B: Vector3 = Onibus.B
 	for s in [-1, 1]: bus._solido(Vector3(.4, 5, 40), B + Vector3((LADO + .5) * s, 2.5, 0), g)
 	bus._solido(Vector3(14, 5, .4), B + Vector3(0, 2.5, FRENTE - .5), g); bus._solido(Vector3(14, 5, .4), B + Vector3(0, 2.5, FUNDO + .5), g)

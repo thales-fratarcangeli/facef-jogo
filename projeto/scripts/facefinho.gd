@@ -20,9 +20,10 @@ func levar_tiro(ponto: Vector3, direcao: Vector3, mult := 1.0) -> void:
 func dano(d: float) -> void:
 	if estado == E.MORTO: return
 	if fantoche: Rede.r_dano_facef.rpc_id(1, d, _impacto, false); _por_tiro = false; return
-	if not grande: d = minf(d, vida - VIDA * PISO)
+	d *= .75 if Rede.ativo else 1.0
+	if not grande: d = minf(d, vida - VIDA * PISO) # o limite vem depois do desconto, senão nunca chega nele
 	if d <= 0: return
-	var m := .75 if Rede.ativo else 1.0; _puro = true; super(d * m); _puro = false
+	_puro = true; super(d); _puro = false
 	if not grande and estado != E.MORTO: # apanhou bastante: voa para trás e respira
 		_combo += d
 		if _combo > 130: _combo = 0; var v: Vector3 = global_position - jogador.global_position; v.y = 0; _empurra = v.normalized() * 9; _prox = maxf(_prox, .7); falar("ferida1", 4, 1.0); if estado == E.ATACAR: _mudar(E.CACAR)

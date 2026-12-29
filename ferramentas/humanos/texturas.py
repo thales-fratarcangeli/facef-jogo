@@ -13,6 +13,7 @@ TOM={
 "ceo":{"terno":dict(terno=1),"sapato":dict(mult=(.5,.5,.5),rug=.22),"cabelo":dict(mult=(.55,.45,.38)),"pele":dict(mult=(.95,.90,.87)),"olho":"blue_eye"},
 "positanga":{"camisa":dict(tinta=(.86,.60,.030)),"shorts":dict(tinta=(.030,.085,.40)),"joelheira":dict(pano=(.030,.030,.034)),"meiao":dict(pano=(.80,.80,.78)),"tenis":{}, "cabelo":dict(mult=(.75,.55,.40)),"faixa":dict(pano=(.030,.16,.50)),"pele":dict(mult=(.95,.88,.83)),"olho":"green_eye"},
 "wilson":{"camisa":dict(tinta=(.22,.34,.50)),"calca":dict(tinta=(.055,.060,.085)),"sapato":dict(mult=(.6,.6,.6),rug=.35),"cabelo":dict(mult=(.55,.52,.50)),"bigode":dict(mult=(.55,.50,.46)),"bone":dict(tinta=(.060,.072,.115)),"pele":dict(mult=(.95,.83,.77)),"olho":"brown_eye"}}
+TOM["lula"]={"terno":dict(terno=1),"sapato":dict(mult=(.5,.5,.5),rug=.25),"cabelo":dict(tinta=(.52,.51,.49)),"bigode":dict(tinta=(1.2,1.18,1.12)),"sobrancelha":dict(tinta=(.7,.69,.66)),"pele":dict(mult=(1.0,.86,.80)),"olho":"brown_eye"}
 for i,(pl,ca,cb) in enumerate([((.93,.88,.84),(.7,.75,.9),(.7,.55,.45)),((1.3,1.25,1.2),(.5,.5,.55),(.4,.4,.4)),((.75,.78,.82),(.8,.75,.7),(.5,.4,.35)),((.95,.9,.87),(.6,.62,.7),(.8,.8,.8))]):
     TOM["povo%d"%(i+1)]={"camisa":dict(tinta=(.52,.016,.018)),"calca":dict(mult=ca),"tenis":{},"cabelo":dict(mult=cb),"pele":dict(mult=pl),"olho":"brown_eye"}
 s2l=lambda x:np.where(x<=.04045,x/12.92,((x+.055)/1.055)**2.4); l2s=lambda x:np.where(x<=.0031308,x*12.92,1.055*np.clip(x,0,1)**(1/2.4)-.055)

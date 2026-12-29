@@ -136,7 +136,7 @@ func _physics_process(dt: float) -> void:
 		_tm = .05; var ms := []; for k in nivel.minis: if is_instance_valid(k): ms.append([k.uid, k.global_position, k.rotation.y])
 		var bs := []
 		for b in nivel.bujoes: if is_instance_valid(b) and _bujao_visto.get(b.uid, Vector3.INF).distance_to(b.global_position) > .004: _bujao_visto[b.uid] = b.global_position; bs.append([b.uid, b.global_position, b.quaternion])
-		var f = nivel.facef; if is_instance_valid(f): r_facef.rpc(f.global_position, f.global_basis.get_rotation_quaternion(), f.estado, f.modo, f.vida, f.vel_anim, ms, bs)
+		var f = nivel.facef; if is_instance_valid(f): var onde: Transform3D = f.get_meta("lugar", f.global_transform); r_facef.rpc(onde.origin, onde.basis.get_rotation_quaternion(), f.estado, f.modo, f.vida, f.vel_anim, ms, bs)
 @rpc("any_peer", "unreliable_ordered") func r_jogador(p: Vector3, giro: float, pitch: float, v: float, f: int, vida: float, bi: Array) -> void:
 	if _mundo() and remotos.has(_quem()): remotos[_quem()].receber(p, giro, pitch, v, f, vida, bi)
 @rpc("authority", "unreliable_ordered") func r_facef(p: Vector3, q: Quaternion, e: int, m: int, vida: float, v: float, ms: Array, bs: Array) -> void:

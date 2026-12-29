@@ -25,7 +25,7 @@ func dentro(p: Vector3) -> Vector3: return Vector3(clampf(p.x, P.x - 19, P.x + 1
 func nascer_mini(p: Vector3) -> void: if nivel.minis.size() < 3 and fase in [F.SOCO, F.PODER]: var q := dentro(p); nivel.por_mini(Vector3(q.x, .05, q.z), Rede.novo_uid())
 func clima(dt: float) -> void:
 	var f = nivel.facef; var vivo: bool = is_instance_valid(f) and f.estado != f.E.MORTO and fase in [F.SOCO, F.PODER]
-	nivel.medo = lerpf(nivel.medo, .25 if vivo else 0.0, 1 - exp(-dt * 2)); nivel.hud.chefe(f.vida / f.VIDA if vivo else 0.0, vivo and not nivel.em_cena); nivel._perigo.volume_db = lerpf(nivel._perigo.volume_db, -5.0 if vivo else -60.0, 1 - exp(-dt * (3.0 if vivo else .8)))
+	nivel.medo = lerpf(nivel.medo, .25 if vivo else 0.0, 1 - exp(-dt * 2)); nivel.hud.chefe((f.vida / f.VIDA if fase != F.SOCO else lerpf(.02, 1.0, clampf((f.vida / f.VIDA - Facefinho.PISO) / (1 - Facefinho.PISO), 0, 1))) if vivo else 0.0, vivo and not nivel.em_cena); nivel._perigo.volume_db = lerpf(nivel._perigo.volume_db, -5.0 if vivo else -60.0, 1 - exp(-dt * (3.0 if vivo else .8)))
 
 # ---------- andamento ----------
 func avancar(f: int) -> void:
@@ -86,7 +86,7 @@ func pedir(n: int, segundos: float, dt: float, eu: bool) -> bool:
 	if _carga < 1: return false
 	passo = n; if Rede.ativo: Rede.r_final_ok.rpc(n)
 	return true
-var _eu := false; var _env := 0.0
+var _eu := false; var _env := 0.0; var _caindo := 0.0
 func nascer() -> void:
 	if fase not in [F.SOCO, F.PODER]: _chegou = true; return # ainda na cutscene: nasce quando ela acabar
 	if is_instance_valid(nivel.facef): nivel.facef.queue_free()
@@ -146,7 +146,8 @@ func _physics_process(dt: float) -> void:
 		F.SOCO:
 			_tl += dt; _proximo -= dt
 			if _proximo <= 0 and _tv <= 0: _proximo = randf_range(13, 20); _dizer(BRIGA.pick_random())
-			if not Rede.cliente() and _tl > dura: avancar(F.COMPOSTO)
+			var f = nivel.facef; _caindo = _caindo + dt if is_instance_valid(f) and f.vida <= f.VIDA * (Facefinho.PISO + .002) else 0.0 # apanhou tudo o que dava na mão: é a deixa do Wilson
+			if not Rede.cliente() and (_tl > dura or _caindo > 2.0): avancar(F.COMPOSTO)
 	if not nivel.em_cena: _gente(dt) # a cena pode ter começado agora mesmo
 
 # ---------- os outros personagens ----------
@@ -191,7 +192,7 @@ func mostrar_marca(p: Vector3, r: float, s: float) -> void:
 
 # ---------- cenário ----------
 func _ambientar() -> void:
-	var a: Environment = nivel.amb; a.background_color = Color(.022, .030, .055); a.ambient_light_color = Color(.50, .60, .85); a.ambient_light_energy = .55; a.fog_light_color = Color(.030, .038, .062); a.fog_density = .008; a.volumetric_fog_density = .008; a.volumetric_fog_length = 40; nivel.balanco = Vector3.ZERO
+	var a: Environment = nivel.amb; a.background_color = Color(.022, .030, .055); a.ambient_light_color = Color(.50, .60, .85); a.ambient_light_energy = .55; a.fog_light_color = Color(.030, .038, .062); a.fog_density = .008; a.volumetric_fog_density = .008; a.volumetric_fog_length = 40; Ceu.por(a, "estrada", Color(.55, .75, 1.25) * .30, .35); nivel.balanco = Vector3.ZERO
 func _b(t: Vector3, p: Vector3, m: Material, solido := false, giro := Vector3.ZERO, pai: Node3D = null) -> MeshInstance3D:
 	var i := MeshInstance3D.new(); i.mesh = Malhas.caixa(t); i.position = p; i.rotation = giro; i.material_override = m; (pai if pai else self).add_child(i)
 	if solido: _parede(t, p, 1, giro)
@@ -207,8 +208,8 @@ func _glb(n: String, p: Vector3, giro := 0.0, esc := 1.0, pai: Node3D = null, me
 func _montar() -> void:
 	seed(77); var c: Callable = bus._cor; var ac: Callable = bus._acesa; var branco: Material = c.call(Color(.72, .73, .72), .6); var verm: Material = c.call(Color(.55, .03, .025), .4); var ferro: Material = nivel.mat("rusty_metal_02", Color(.40, .40, .42), .6); var preto: Material = c.call(Color(.02, .02, .022), .6)
 	# Chão: pátio, estrada e mato
-	_parede(Vector3(120, .4, 120), Vector3(0, -.2, 10)); _b(Vector3(46, .04, 17), Vector3(0, -.02, 8.5), nivel.mat("asphalt_02", Color(.62, .63, .66), .5, .35)); _b(Vector3(18, .02, 9.4), Vector3(0, .0, 9), nivel.mat("concrete_floor_worn_001", Color(.60, .61, .62), .8, .25)); _b(Vector3(160, .04, 12), Vector3(0, -.03, 23), nivel.mat("asphalt_04", Color(.42, .43, .46), .5, .35)); for z in [17.2, 28.8]: _b(Vector3(160, .16, .22), Vector3(0, .03, z), nivel.mat("concrete_wall_006", Color(.55, .55, .55), .8))
-	var mato: Material = nivel.mat("damaged_concrete_floor", Color(.13, .125, .09), .9); _b(Vector3(160, .02, 60), Vector3(0, -.05, 59), mato); _b(Vector3(160, .02, 60), Vector3(0, -.05, -30), mato); for s in [-1, 1]: _b(Vector3(57, .02, 17), Vector3(51.5 * s, -.05, 8.5), mato)
+	_parede(Vector3(120, .4, 120), Vector3(0, -.2, 10)); Espelho.molhado(_b(Vector3(46, .04, 17), Vector3(0, -.02, 8.5), nivel.mat("asphalt_02", Color(.62, .63, .66), .5, .85))); Espelho.molhado(_b(Vector3(18, .02, 9.4), Vector3(0, .0, 9), nivel.mat("concrete_floor_worn_001", Color(.60, .61, .62), .8, .7))); Espelho.molhado(_b(Vector3(160, .04, 12), Vector3(0, -.03, 23), nivel.mat("asphalt_04", Color(.42, .43, .46), .5, .85))); for z in [17.2, 28.8]: _b(Vector3(160, .16, .22), Vector3(0, .03, z), nivel.mat("concrete_wall_006", Color(.55, .55, .55), .8))
+	var mato: Material = nivel.mat("damaged_concrete_floor", Color(.13, .125, .09), .9); Espelho.molhado(_b(Vector3(160, .02, 60), Vector3(0, -.05, 59), mato)); Espelho.molhado(_b(Vector3(160, .02, 60), Vector3(0, -.05, -30), mato)); for s in [-1, 1]: Espelho.molhado(_b(Vector3(57, .02, 17), Vector3(51.5 * s, -.05, 8.5), mato))
 	for k in 13: _b(Vector3(3.0, .012, .16), Vector3(-42 + k * 7, .0, 23), c.call(Color(.55, .50, .30), .8))
 	var arv := []; for k in 3: arv.append(bus._arvore(k))
 	var casca: Material = c.call(Color(.05, .045, .038), .95)
@@ -232,7 +233,7 @@ func _montar() -> void:
 	_b(Vector3(3.4, 2.6, .34), Vector3(-17, 7.6, 15), ferro); _b(Vector3(3.2, 2.4, .37), Vector3(-17, 7.6, 15), verm); _b(Vector3(3.0, 1.1, .39), Vector3(-17, 8.0, 15), ac.call(Color(1, .82, .55), 1.4)); for s in [0.0, PI]: _txt("W", Vector3(-17, 8.0, 15.21 if s == 0 else 14.79), 190, Color(.45, .02, .02), s, .005); _txt("GASOLINA  6,66", Vector3(-17, 6.95, 15.21 if s == 0 else 14.79), 60, Color(1, .9, .7), s, .0055)
 	# Loja
 	loja = Node3D.new(); add_child(loja); var par: Material = nivel.mat("worn_plaster_wall", Color(.74, .73, .68), .55); var tijolo: Material = nivel.mat("painted_brick", Color(.70, .69, .66), .6); var teto: Material = c.call(Color(.62, .62, .60), .9)
-	_b(Vector3(19.4, .04, 12.4), Vector3(0, .0, -6), nivel.mat("floor_tiles_06", Color(.78, .78, .76), .45, .2), false, Vector3.ZERO, loja); _b(Vector3(19.6, .3, 12.8), Vector3(0, 3.65, -6), teto, true)
+	Espelho.molhado(_b(Vector3(19.4, .04, 12.4), Vector3(0, .0, -6), nivel.mat("floor_tiles_06", Color(.78, .78, .76), .45, .6), false, Vector3.ZERO, loja)); _b(Vector3(19.6, .3, 12.8), Vector3(0, 3.65, -6), teto, true)
 	_b(Vector3(19.4, 3.5, .25), Vector3(0, 1.75, -12.1), par, true); for s in [-1, 1]: _b(Vector3(.25, 3.5, 12.2), Vector3(9.6 * s, 1.75, -6), par, true); _b(Vector3(1.0, 3.5, .25), Vector3(9.2 * s, 1.75, 0), tijolo, true); _b(Vector3(7.2, .75, .25), Vector3(5.1 * s, .375, 0), tijolo, true); _b(Vector3(7.3, .06, .36), Vector3(5.1 * s, .77, .02), nivel.mat("concrete_wall_006", Color(.6, .6, .6), .6)); for y in [.83, 2.94]: _b(Vector3(7.1, .07, .11), Vector3(5.1 * s, y, 0), preto)
 	for s in [-1, 1]: _b(Vector3(.12, 3.5, .20), Vector3(1.5 * s, 1.75, 0), preto, true); _b(Vector3(.08, 2.2, .12), Vector3(5.1 * s, 1.85, 0), preto)
 	_b(Vector3(19.6, .75, .3), Vector3(0, 3.35, .05), verm, true); _txt("CONVENIÊNCIA  24 H", Vector3(0, 3.36, .22), 90, Color(1, .93, .80), 0.0, .0045)

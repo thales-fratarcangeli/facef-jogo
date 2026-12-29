@@ -157,7 +157,7 @@ func _physics_process(dt: float) -> void:
 func dist_de(p: Vector3) -> float: return p.distance_to(centro())
 func perto(p: Vector3) -> bool: return global_position.distance_to(p) < 2.3
 func na_linha(o: Vector3, d: Vector3, alc: float) -> bool: var v := centro() - o; var ao := v.dot(d); return ao > 0 and ao < alc + .6 and (v - d * ao).length() < .95
-func _fora_de_vista() -> bool: return global_position.distance_squared_to(nivel.jogador.global_position) > 900
+func _fora_de_vista() -> bool: return not has_meta("lugar") and global_position.distance_squared_to(nivel.jogador.global_position) > 900
 func olhos() -> Vector3: return _esq.global_transform * _esq.get_bone_global_pose(_o["cabeca"]) * Vector3(0, .1, .1)
 func centro() -> Vector3: return to_global(Vector3(0, .5 if modo in [M.PAREDE, M.TETO] else 1.1, 0))
 

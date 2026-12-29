@@ -4,7 +4,7 @@ signal dispositivo_mudou
 const CFG := "user://opcoes.cfg"
 const NOMES_Q := ["Baixo", "Médio", "Alto", "Ultra"]
 var controle := false
-var op := {"sens_mouse": 1.0, "sens_controle": 1.0, "volume": 0.6, "qualidade": 1, "tela_cheia": true, "inverter_y": false, "vibracao": true, "brilho": 1.0, "saida": "Default", "mudo": false, "relatar": true, "terceira": false, "leve": false}
+var op := {"sens_mouse": 1.0, "sens_controle": 1.0, "volume": 0.6, "qualidade": 1, "tela_cheia": true, "inverter_y": false, "vibracao": true, "desfoque": true, "brilho": 1.0, "saida": "Default", "mudo": false, "relatar": true, "terceira": false, "leve": false}
 var teste := false
 var personagem := "talao"
 var _sons := {}; var _av: Label
@@ -26,7 +26,7 @@ func _ready() -> void:
 		if a.begins_with("--qualidade="): op.qualidade = clampi(int(a.get_slice("=", 1)), 0, 3)
 	var li := AudioEffectHardLimiter.new(); li.pre_gain_db = 2.0; li.ceiling_db = -.5; AudioServer.add_bus_effect(0, li)
 	var cl := CanvasLayer.new(); cl.layer = 90; add_child(cl); _av = Label.new(); _av.set_anchors_preset(Control.PRESET_TOP_RIGHT); _av.offset_left = -330; _av.offset_right = -16; _av.offset_top = 10; _av.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; _av.modulate = Color(1, .75, .6, .75); cl.add_child(_av)
-	_teclas()
+	_teclas(); get_tree().node_added.connect(_entrou)
 	aplicar(); escolher_saida(); Input.joy_connection_changed.connect(func(_d, _c): get_tree().create_timer(1.5).timeout.connect(escolher_saida))
 
 func _de_controle(n: String) -> bool:
@@ -80,22 +80,44 @@ func tecla(a: String) -> String:
 	return {"interagir": "[E]", "recarregar": "[R]", "curar": "[H]", "especial": "[Q]", "lanterna": "[F]", "correr": "[Shift]", "pular": "[Espaço]", "agachar": "[Ctrl]", "mirar": "[Botão direito]", "atirar": "[Botão esquerdo]", "pausar": "[Esc]", "mudo": "[M]", "granada": "[G]", "trocar": "[X]", "visao": "[V]"}.get(a, "")
 
 func aplicar() -> void:
+	var integrada := RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(op.volume, .0001)))
 	AudioServer.set_bus_mute(0, op.mudo); _av.text = "SOM DESLIGADO  %s" % tecla("mudo") if op.mudo else ""
 	if not teste: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if op.tela_cheia else DisplayServer.WINDOW_MODE_WINDOWED)
 	var v := get_viewport(); var q: int = op.qualidade
-	v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if q < 2 else Viewport.SCALING_3D_MODE_BILINEAR
-	v.scaling_3d_scale = [.6, .77, 1.0, 1.0][q]
+	v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if q < 2 or (q == 2 and integrada) else Viewport.SCALING_3D_MODE_BILINEAR
+	v.scaling_3d_scale = [.6, .77, .85 if integrada else 1.0, 1.0][q]
 	v.positional_shadow_atlas_size = [1024, 2048, 4096, 8192][q]
 	v.use_taa = q == 3
-	RenderingServer.positional_soft_shadow_filter_set_quality([1, 2, 3, 4][q])
+	RenderingServer.positional_soft_shadow_filter_set_quality([1, 3, 4, 5][q]); RenderingServer.directional_soft_shadow_filter_set_quality([1, 3, 4, 5][q])
+	RenderingServer.environment_set_volumetric_fog_volume_size([40, 56, 64, 96][q], [40, 48, 64, 96][q])
+	_borrar(v)
+	for l in get_tree().root.find_children("*", "Light3D", true, false): _suave(l)
 	if v.world_3d and v.world_3d.environment: ambiente(v.world_3d.environment)
 
+var desfoque: Desfoque
+func _borrar(v: Viewport) -> void:
+	## O desfoque vale para qualquer câmera do jogo, inclusive as das cutscenes.
+	if not RenderingServer.get_rendering_device() or not v.world_3d: return
+	var liga: bool = op.desfoque
+	if liga and not desfoque: desfoque = Desfoque.new()
+	if desfoque: desfoque.enabled = liga; desfoque.amostras = [5, 8, 10, 14][op.qualidade]
+	for w in get_tree().root.find_children("*", "WorldEnvironment", true, false):
+		if liga and not w.compositor: var c := Compositor.new(); c.compositor_effects = [desfoque]; w.compositor = c
+		elif not liga: w.compositor = null
+func _entrou(n: Node) -> void:
+	if n is Light3D: _suave.call_deferred(n)
+	elif n is WorldEnvironment: (func(): if is_instance_valid(n) and n.is_inside_tree(): _borrar(get_viewport())).call_deferred()
+func _suave(l) -> void:
+	## Borda macia nas sombras; mais larga nas qualidades altas, que têm mais amostras.
+	if not is_instance_valid(l) or not l is Light3D or not l.shadow_enabled: return
+	var alta: bool = op.qualidade >= 2; l.shadow_blur = 2.4 if alta else 1.7
+	# light_size e light_angular_distance ficam em 0: com eles o brilho especular estoura no vídeo Intel e aparecem pontos coloridos
 func ambiente(e: Environment, inicio := false) -> void:
 	var q: int = op.qualidade
-	e.ssao_enabled = q >= 1; e.ssao_radius = .7; e.ssao_intensity = 2.2
-	e.volumetric_fog_enabled = q >= 1; e.adjustment_brightness = op.brilho
-	e.ssr_enabled = q >= 2; e.ssil_enabled = q >= 3; e.sdfgi_enabled = q >= 3
+	e.ssao_enabled = true; RenderingServer.environment_set_ssao_quality([0, 1, 2, 3][q], q < 3, .5, 2, 50, 300); e.ssao_radius = .7; e.ssao_intensity = 2.2
+	e.volumetric_fog_enabled = true; e.adjustment_brightness = op.brilho
+	e.ssr_enabled = q >= 3 or (q == 2 and not (is_instance_valid(Rede.nivel) and Rede.nivel.onibus)); e.ssil_enabled = q >= 3; e.sdfgi_enabled = q >= 3
 	if not inicio: return # mexer no som ou nas opções não pode trazer de volta a névoa da faculdade
 	e.volumetric_fog_density = .022; e.volumetric_fog_albedo = Color(.75, .8, .85); e.volumetric_fog_length = 26.0
 	e.volumetric_fog_ambient_inject = 0.0

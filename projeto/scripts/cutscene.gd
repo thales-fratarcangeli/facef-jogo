@@ -6,7 +6,7 @@ var _foi := false; var _pula: Label; var cam: Camera3D; var turma := {}; var _an
 func _ready() -> void:
 	seed(4242); _px = _eixo(34); _pz = _eixo(33)
 	_env = Environment.new(); _env.background_mode = Environment.BG_COLOR; _env.background_color = Color(.006, .009, .016); _env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; _env.ambient_light_color = Color(.45, .58, .85); _env.ambient_light_energy = .16; _env.tonemap_mode = Environment.TONE_MAPPER_ACES; _env.tonemap_exposure = 1.3; _env.glow_enabled = true; _env.glow_intensity = .6; Jogo.ambiente(_env, true)
-	_env.fog_light_color = Color(.022, .030, .045); _env.fog_density = .016; _env.volumetric_fog_density = .018; _env.volumetric_fog_length = 40
+	Ceu.por(_env, "noite", Color(1.1, 1.35, 2.0) * .30); _env.fog_light_color = Color(.022, .030, .045); _env.fog_density = .016; _env.volumetric_fog_density = .018; _env.volumetric_fog_length = 40
 	var we := WorldEnvironment.new(); we.environment = _env; add_child(we)
 	_construir(); _mobiliar(); _exterior()
 	cam = Camera3D.new(); cam.far = 120; add_child(cam); cam.make_current(); hud = null
@@ -44,7 +44,7 @@ func por_turma(o: Vector3, giro: float, vel: float) -> void:
 	for x in l: var b: Boneco = turma[x[0]]; b.position = o + Vector3(x[1], 0, x[2]).rotated(Vector3.UP, giro); b.rotation.y = giro; _anda[x[0]] = vel
 func relampago() -> void:
 	Jogo.tocar("explosao", -10, .55)
-	for e in [3.2, .4, 4.5, 0.0]: _raio.light_energy = e; _env.background_color = Color(.006, .009, .016).lerp(Color(.12, .15, .22), e / 4.5); await esp(.07)
+	for e in [3.2, .4, 4.5, 0.0]: _raio.light_energy = e; _env.background_energy_multiplier = 1.0 + e * 2.2; _env.background_color = Color(.006, .009, .016).lerp(Color(.12, .15, .22), e / 4.5); await esp(.07)
 
 func _dirigir() -> void:
 	# 1. A faculdade
@@ -66,7 +66,7 @@ func _dirigir() -> void:
 	for p in _folhas: p.mover(true, p.to_global(Vector3(.5, 1, 2 if p == _folhas[0] else -2)))
 	await esp(1.3); await fala("n05", "", 2.6); await esp(.5)
 	# 5. Corredor
-	$Lua.visible = false; _env.background_color = Color.BLACK; _env.fog_density = .03; _env.ambient_light_energy = .07; _mao = 1
+	Ceu.tirar(_env); $Lua.visible = false; _env.background_color = Color.BLACK; _env.fog_density = .03; _env.ambient_light_energy = .07; _mao = 1
 	var c := Vector3(_cx(1) - .5, 0, _cz(5)); _fila(c, .7)
 	plano(c + Vector3(7.0, 1.25, .1), c + Vector3(1, 1.35, 0), c + Vector3(10.0, 1.35, 0), c + Vector3(4, 1.35, 0), 5, 46, 42)
 	Jogo.tocar("distante1", 2); await esp(1.4); await fala("n06", "", 2.9); await esp(.3)

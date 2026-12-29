@@ -15,8 +15,8 @@ func ceu(nivel, sim: bool) -> void:
 	## Sem névoa e com o fundo preto, enquanto durar o espaço.
 	var a: Environment = nivel.amb
 	if sim and _antes.is_empty():
-		for k in ["fog_enabled", "volumetric_fog_enabled", "background_color", "ambient_light_energy", "ambient_light_color"]: _antes[k] = a.get(k)
-		a.fog_enabled = false; a.volumetric_fog_enabled = false; a.background_color = Color.BLACK; a.ambient_light_energy = .38; a.ambient_light_color = Color(.55, .65, .95)
+		for k in ["fog_enabled", "volumetric_fog_enabled", "background_color", "ambient_light_energy", "ambient_light_color", "background_mode", "reflected_light_source"]: _antes[k] = a.get(k)
+		a.fog_enabled = false; a.volumetric_fog_enabled = false; a.background_color = Color.BLACK; Ceu.tirar(a); a.ambient_light_energy = .38; a.ambient_light_color = Color(.55, .65, .95)
 	elif not sim:
 		for k in _antes: a.set(k, _antes[k])
 		_antes.clear()

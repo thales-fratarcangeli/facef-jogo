@@ -22,7 +22,8 @@ func _host(n) -> void:
 	if Rede.remotos.is_empty(): return
 	var r = Rede.remotos.values()[0]; print("  personagem do cliente: ", r.id)
 	if r.id == "apu": ok(await ate(func(): return n.em_cena, 40), "protesto do cliente passa no host")
-	if r.id in ["china", "ceo"]: ok(await ate(func(): return n.fantoches.any(func(b): return b is Bicho), 25), "host vê os bichos invocados")
+	if r.id in ["china", "positanga"]: ok(await ate(func(): return n.em_cena, 40), "especial do cliente passa no host")
+	if r.id == "ceo": ok(await ate(func(): return n.fantoches.any(func(b): return b is Bicho), 25), "host vê os bichos invocados")
 	ok(await ate(func(): return n.portas[0].aberta, 60), "porta aberta pelo cliente abre no host"); ok(f.vida < f.VIDA, "Facef do host ferido (%d)" % f.vida); ok(f.pedacos.furos.size() > 0, "host vê os buracos (%d)" % f.pedacos.furos.size())
 	await _esp(1.0); f.vida = f.VIDA; f.global_position = r.global_position + Vector3(3, 0, 0); j.global_position = Vector3(n._cx(1), y, n._cz(5)); f._mudar(f.E.CACAR); f._viu = 4; f.set_physics_process(true)
 	ok(await ate(func(): return r.vida < 100, 8), "Facef escolhe e fere o cliente"); ok(f.jogador == r, "alvo é o cliente"); f.set_physics_process(false); f.global_position = Vector3(n._cx(9), y, n._cz(5))
@@ -53,9 +54,8 @@ func _cliente(n) -> void:
 		j.especial(); await _esp(1.2); await foto.call("especial")
 	if id == "talao": ok(n.em_cena, "satélite passa no cliente"); ok(await ate(func(): return f.vida < v - 900, 18), "satélite do cliente fere o Facef (%d)" % (v - f.vida)); ok(await ate(func(): return not n.em_cena, 6), "cliente volta ao jogo")
 	if id == "liro": ok(n.em_cena, "helicóptero passa no cliente"); ok(await ate(func(): return f.vida < v - 500, 16), "helicóptero do cliente fere o Facef (%d)" % (v - f.vida)); ok(await ate(func(): return not n.em_cena, 9), "cliente volta ao jogo")
-	if id == "apu": ok(n.em_cena, "protesto passa no cliente"); ok(await ate(func(): return f.vida < v * .65, 18), "protesto do cliente tira 40%% (%d para %d)" % [v, f.vida]); ok(await ate(func(): return not n.em_cena, 8), "cliente volta ao jogo")
-	if id == "positanga": ok(await ate(func(): return f.vida < v - 150, 3), "raio do cliente fere o Facef (%d)" % (v - f.vida))
-	if id == "china": ok(await ate(func(): return f.vida < v - 40, 8), "bode do cliente fere o Facef (%d)" % (v - f.vida))
+	if id == "apu": ok(n.em_cena, "protesto passa no cliente"); ok(await ate(func(): return f.vida < v * .65, 25), "protesto do cliente tira 40%% (%d para %d)" % [v, f.vida]); ok(await ate(func(): return not n.em_cena, 8), "cliente volta ao jogo")
+	if id in ["positanga", "china"]: ok(n.em_cena, "especial passa no cliente"); ok(await ate(func(): return f.vida < v * .62, 34), "especial do cliente fere o Facef (%d para %d)" % [v, f.vida]); ok(await ate(func(): return not n.em_cena, 12), "cliente volta ao jogo"); ok(f.visible and not f.has_meta("lugar"), "Facef de volta ao lugar no cliente")
 	if id == "ceo":
 		var t = n.bichos[0]; t.global_position = j.global_position; t.rotation.y = j.rotation.y + PI; await st.physics_frame; j.montar_em(t); j._cad_b = 0; await _esp(.3); j.global_position.x = n._cx(5) - .5; j.atacar_montado(); ok(await ate(func(): return f.vida < v - 100, 3), "touro do cliente fere o Facef (%d)" % (v - f.vida)); j.desmontar()
 	j.global_position = Vector3(n._cx(3), .05, n._cz(5)); j.rotation.y = -PI / 2; j.vida = 100; n.portas[0].mover(true, j.global_position)

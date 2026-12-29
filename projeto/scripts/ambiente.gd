@@ -67,8 +67,8 @@ func _ready() -> void:
 	var we := WorldEnvironment.new(); var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color.BLACK
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(.55, .65, .75); e.ambient_light_energy = .10
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = 1.15; e.glow_enabled = true; e.glow_intensity = .5; e.glow_bloom = .04
-	Jogo.ambiente(e, true); amb = e; we.environment = e; add_child(we)
-	_construir(); var antes := get_child_count(); _mobiliar(); _separar_salas(antes); randomize()
+	Jogo.ambiente(e, true); amb = e; we.environment = e; add_child(we); espelho = Espelho.new(); espelho.nivel = self; add_child(espelho)
+	_construir(); var antes := get_child_count(); _mobiliar(); _praticas(); _separar_salas(antes); randomize()
 	hud = load("res://scripts/hud.gd").new(); add_child(hud)
 	jogador = Jogador.new(); jogador.nivel = self; jogador.hud = hud; jogador.position = Vector3(_cx(1), .05, _cz(5)); jogador.rotation.y = -PI / 2; add_child(jogador)
 	var a := AudioStreamPlayer.new(); a.stream = Jogo.laco("ambiente"); a.volume_db = -6; add_child(a); a.play()
@@ -82,7 +82,7 @@ func _ready() -> void:
 	if not Rede.cliente(): por_reator(_sortear_reator())
 	pronto = true; Relator.carregando = false; Rede.entrou(self)
 	if Rede.host: hud.legenda("Sala aberta! Esperando seu amigo entrar...", 9)
-	if Jogo.teste and not "--passeio" in OS.get_cmdline_user_args(): set_meta("roteiro", load("res://ferramentas/roteiro%s.gd" % ("_terceira" if "--visao3" in OS.get_cmdline_user_args() else "_sentado" if "--sentado" in OS.get_cmdline_user_args() else "_heli" if "--heli" in OS.get_cmdline_user_args() else "_final" if "--final" in OS.get_cmdline_user_args() else "_posto" if "--posto" in OS.get_cmdline_user_args() else "_katana" if "--katana" in OS.get_cmdline_user_args() else "_protesto" if "--protesto" in OS.get_cmdline_user_args() else "_mapa" if "--mapa" in OS.get_cmdline_user_args() else "_reator" if "--reator" in OS.get_cmdline_user_args() else "_corrida" if "--corrida" in OS.get_cmdline_user_args() else "_motos" if "--motos" in OS.get_cmdline_user_args() else "_onibus" if "--onibus" in OS.get_cmdline_user_args() else "_explorar" if _explorar else ("_rede" if Rede.ativo else ""))).new()); get_meta("roteiro").rodar(self)
+	if Jogo.teste and not "--passeio" in OS.get_cmdline_user_args(): set_meta("roteiro", load("res://ferramentas/roteiro%s.gd" % ("_grafico" if "--grafico" in OS.get_cmdline_user_args() else "_especiais" if "--especiais" in OS.get_cmdline_user_args() else "_terceira" if "--visao3" in OS.get_cmdline_user_args() else "_sentado" if "--sentado" in OS.get_cmdline_user_args() else "_heli" if "--heli" in OS.get_cmdline_user_args() else "_final" if "--final" in OS.get_cmdline_user_args() else "_posto" if "--posto" in OS.get_cmdline_user_args() else "_katana" if "--katana" in OS.get_cmdline_user_args() else "_protesto" if "--protesto" in OS.get_cmdline_user_args() else "_mapa" if "--mapa" in OS.get_cmdline_user_args() else "_reator" if "--reator" in OS.get_cmdline_user_args() else "_corrida" if "--corrida" in OS.get_cmdline_user_args() else "_motos" if "--motos" in OS.get_cmdline_user_args() else "_onibus" if "--onibus" in OS.get_cmdline_user_args() else "_explorar" if _explorar else ("_rede" if Rede.ativo else ""))).new()); get_meta("roteiro").rodar(self)
 
 func _eixo(n: int) -> Array:
 	var r := [0.0]; var finas: Array = [0, 4, 6, 10, 20, 22, 32, 38, 45] if n != 34 else [0, 4, 8, 12, 21, 25, 29, 33]
@@ -118,12 +118,14 @@ func _cx(i: int) -> float: return (_px[i] + _px[i + 1]) / 2
 func _cz(i: int) -> float: return (_pz[i] + _pz[i + 1]) / 2
 func _c(x: int, z: int) -> String: return MAPA[z][x] if z >= 0 and z < mini(MAPA.size(), _pz.size() - 1) and x >= 0 and x < MAPA[z].length() else "#"
 
+var espelho: Espelho
 func mat(tex: String, tom := Color.WHITE, suj := .6, umi := 0.0, barra := 0.0) -> ShaderMaterial:
 	var k := "%s%s%s%s" % [tex, tom, suj, umi]
 	if not _mats.has(k):
 		var m := ShaderMaterial.new(); m.shader = load("res://shaders/superficie.gdshader")
 		for x in [["t_cor", "diff"], ["t_nor", "nor"], ["t_arm", "arm"]]: m.set_shader_parameter(x[0], load("res://assets/texturas/%s_%s.jpg" % [tex, x[1]]))
 		m.set_shader_parameter("ruido", load("res://assets/gerados/ruido.png")); m.set_shader_parameter("tom", tom); m.set_shader_parameter("sujeira", suj); m.set_shader_parameter("umidade", umi); m.set_shader_parameter("barra", barra); _mats[k] = m
+		if espelho and umi > 0: espelho.aplicar(m)
 	return _mats[k]
 
 func _quad(s: SurfaceTool, o: Vector3, u: Vector3, v: Vector3, esc: float) -> void:
@@ -210,7 +212,7 @@ func luz(p: Vector3, cor: Color, en: float, pisca := 0.0) -> void:
 	var g := por("mounted_fluorescent_lights", p, 0, "mounted_fluorescent_lights_a", false)
 	var tubo := _caixa(Vector3(.84, .012, .022), p + Vector3(0, -.045, 0), null); var m := StandardMaterial3D.new(); m.emission_enabled = true; m.emission = cor; m.emission_energy_multiplier = 5; tubo.material_override = m; tubo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for x in g.find_children("*", "GeometryInstance3D", true, false): x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var l := SpotLight3D.new(); l.position = p + Vector3(0, -.06, 0); l.rotation.x = -PI / 2; l.spot_angle = 74; l.spot_range = 6.5; l.spot_attenuation = .9; l.spot_angle_attenuation = .7; l.light_color = cor; l.light_energy = en * 2.6; l.shadow_enabled = true; l.shadow_bias = .05
+	var l := SpotLight3D.new(); l.position = p + Vector3(0, -.06, 0); l.rotation.x = -PI / 2; l.spot_angle = 74; l.spot_range = 6.5; l.spot_attenuation = .9; l.spot_angle_attenuation = .7; l.light_color = cor; l.light_energy = en * 2.6; l.shadow_enabled = true; l.shadow_bias = .05; l.light_volumetric_fog_energy = 1.6
 	l.distance_fade_enabled = true; l.distance_fade_begin = 18; l.distance_fade_length = 6; l.distance_fade_shadow = 14; add_child(l)
 	if pisca > 0: _piscam.append({"l": l, "m": m, "e": en * 2.6, "p": pisca, "t": 0.0, "on": true})
 	var z := AudioStreamPlayer3D.new(); z.stream = Jogo.laco("zumbido"); z.position = p; z.volume_db = -26; z.max_distance = 7; z.unit_size = 1.5; add_child(z); z.play()
@@ -266,6 +268,17 @@ func _mobiliar() -> void:
 	Ala.mobiliar(self); if _pz.size() > CORR: Subsolo.mobiliar(self)
 	for d in [["sangue2", s.call(8, 5, -.6, .3), Vector3.UP, 1.9], ["sangue3", s.call(9, 5, .3, -1.2, 1.5), Vector3.BACK, 1.5], ["sangue1", s.call(6, 2, 1.0, .0), Vector3.UP, 1.6], ["sangue3", s.call(10, 8, 3.6, 0, 1.6), Vector3.LEFT, 1.7]]: decalque(d[0], d[1], d[2], d[3], false)
 
+func _praticas() -> void:
+	## Luzes que aparecem na própria cena: placas de saída acesas sobre as portas e luminárias de emergência.
+	var caixa := StandardMaterial3D.new(); caixa.albedo_color = Color(.05, .05, .05); caixa.roughness = .6
+	for i in portas.size():
+		if i % 3 != 0: continue
+		var p: Porta = portas[i]; var c := p.position + p.basis * Vector3(.54, 2.36, 0); var verde: bool = i % 2 == 0; var cor := Color(.12, 1, .42) if verde else Color(1, .16, .08); var m := StandardMaterial3D.new(); m.albedo_color = Color(.02, .02, .02); m.emission_enabled = true; m.emission = cor; m.emission_energy_multiplier = 1.5
+		for l in [1.0, -1.0]:
+			var o: Vector3 = c + p.basis * Vector3(0, 0, .16 * l); var n := Node3D.new(); n.position = o; n.rotation.y = p.rotation.y + (0.0 if l > 0 else PI); add_child(n)
+			for q in [[Vector3(.40, .17, .05), Vector3.ZERO, caixa], [Vector3(.36, .13, .012), Vector3(0, 0, .024), m]]: var b := MeshInstance3D.new(); b.mesh = Malhas.caixa(q[0]); b.position = q[1]; b.material_override = q[2]; b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(b)
+			var t := Label3D.new(); t.text = "SAÍDA" if verde else "PERIGO"; t.font_size = 64; t.pixel_size = .0014; t.modulate = Color(.01, .01, .01); t.outline_size = 0; t.position.z = .033; n.add_child(t)
+			var lz := OmniLight3D.new(); lz.light_color = cor; lz.light_energy = .55; lz.omni_range = 3.4; lz.omni_attenuation = 1.3; lz.position = Vector3(0, -.12, .25); lz.distance_fade_enabled = true; lz.distance_fade_begin = 14; lz.distance_fade_length = 5; lz.light_volumetric_fog_energy = 1.8; n.add_child(lz)
 func _hall(s: Callable) -> void:
 	var x0: float = _px[ESC0]; var x1: float = _px[MEZ]; var zm := _cz(5); var larg: float = _pz[7] - _pz[4]; var marm := mat("worn_tile_floor", Color(.86, .82, .74), .45, .2); var ferro := mat("rusty_metal_02", Color(.42, .40, .38), .5); var madeira := mat("rough_pine_door", Color(.42, .26, .16), .4)
 	# Escadaria: 18 degraus; quem segura os pés é a rampa invisível.
@@ -568,7 +581,7 @@ func disparar_cena(tipo: String, quem: int) -> void:
 	if Rede.ativo and Rede.host: Rede.r_cena.rpc(tipo, quem)
 	if not Rede.ativo or quem == multiplayer.get_unique_id(): jogador.gastou(tipo) # só conta quando a cena começa mesmo
 	if tipo == "katana" and not onibus: return
-	var s: Satelite = {"helicoptero": Helicoptero, "katana": Katana, "reator": Reator, "protesto": Protesto}.get(tipo, Satelite).new(); s.nivel = self; if tipo in ["katana", "reator"]: s.quem = quem
+	var s: Satelite = {"helicoptero": Helicoptero, "katana": Katana, "reator": Reator, "protesto": Protesto, "joia": Lua, "livro": Submundo}.get(tipo, Satelite).new(); s.nivel = self; if tipo in ["katana", "reator"]: s.quem = quem
 	if tipo == "reator": reator_usado = true
 	add_child(s)
 func ir_onibus(pular := false) -> void:
@@ -665,7 +678,7 @@ func _portais() -> void:
 		var v: bool = alc.has(k)
 		for n in _salas[k]: if is_instance_valid(n) and n.visible != v: n.visible = v
 		_vis[k] = v
-	for n in bujoes + minis + bichos + fantoches + [facef]: if is_instance_valid(n): n.visible = _vis.get(_sala_de(n.global_position), true)
+	for n in bujoes + minis + bichos + fantoches + [facef]: if is_instance_valid(n) and not n.has_meta("lugar"): n.visible = _vis.get(_sala_de(n.global_position), true)
 
 func _clima(dt: float) -> void:
 	if onibus: onibus.clima(dt); return

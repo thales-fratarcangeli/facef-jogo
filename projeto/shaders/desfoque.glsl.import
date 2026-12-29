@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://cuqbcs2qub6k2"
+path="res://.godot/imported/desfoque.glsl-d60538f00829c11e0154ae6a43a288cb.res"
+
+[deps]
+
+source_file="res://shaders/desfoque.glsl"
+dest_files=["res://.godot/imported/desfoque.glsl-d60538f00829c11e0154ae6a43a288cb.res"]
+
+[params]
+

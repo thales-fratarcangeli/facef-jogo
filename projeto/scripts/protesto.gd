@@ -1,12 +1,21 @@
-class_name Protesto extends Satelite
-## Especial do Apu: uma multidão de camisa vermelha com estrela marcha e parte para cima do Facef. Todos assistem.
+class_name Protesto extends CenaFacef
+## Especial do Apu: 500 pessoas de camisa vermelha com estrela, com o Lula na frente, partem para cima do Facef. Todos assistem.
 const FORCA := .40 # parte da vida que resta; sozinho nunca mata
+const GENTE := 500; const ALVO := Vector3(0, 0, 30)
+const MASSA := """shader_type spatial; render_mode cull_disabled; varying float vivo;
+vec3 gira(vec3 v, float a){ float c=cos(a), s=sin(a); return vec3(v.x,v.y*c-v.z*s,v.y*s+v.z*c); }
+void vertex(){ float f=INSTANCE_CUSTOM.x; float modo=INSTANCE_CUSTOM.y; vivo=INSTANCE_CUSTOM.z; float anda=modo<.5?0.0:(modo<1.5?.45:(modo<2.5?.95:0.0)); float bate=step(2.5,modo); float ph=TIME*(modo<1.5?7.0:12.0)+f; float comp=sin(TIME*10.5+f*.25);
+	float p=fract(TIME*2.1+f); float er=smoothstep(0.0,.55,p)*(1.0-smoothstep(.62,.78,p)); float ld=sign(UV.x); float pw=abs(UV.x); float sp=sin(ph)*ld;
+	if(pw>.01){ vec3 j=vec3(VERTEX.x,.50,.0); vec3 q=VERTEX; q=mix(q,j+gira(q-j,max(0.0,cos(ph)*ld)*1.1*anda),UV.y); vec3 h=vec3(VERTEX.x,.92,.0); q=h+gira(q-h,-sp*.75*anda-bate*.2*ld); VERTEX=mix(VERTEX,q,pw); }
+	float la=sign(UV2.x); float aw=abs(UV2.x); if(aw>.01){ float dir=la<0.0?1.0:0.0; float br=dir>.5?mix(-2.72+comp*.16,mix(-1.15,-2.95,er),bate):mix(mod(f*7.0,2.0)<1.0?-.35:-2.5+comp*.3,mix(-1.9,-1.0,er),bate); float an=dir>.5?mix(-.30-comp*.10,mix(-.2,-.75,er),bate):-.6; vec3 j=vec3(VERTEX.x,1.124,.015); vec3 q=mix(VERTEX,j+gira(VERTEX-j,an),UV2.y); vec3 h=vec3(VERTEX.x,1.36,.02); q=h+gira(q-h,br); VERTEX=mix(VERTEX,q,aw); NORMAL=normalize(mix(NORMAL,gira(NORMAL,br),aw)); }
+	float cu=mix(anda*.18,mix(.42,-.12,er),bate); if(VERTEX.y>.95) VERTEX=vec3(0,.95,0)+gira(VERTEX-vec3(0,.95,0),cu); VERTEX.y+=anda*abs(cos(ph))*.07+(modo<.5?max(0.0,comp)*.07:0.0); }
+void fragment(){ ALBEDO=COLOR.rgb*vivo; ROUGHNESS=.85; SPECULAR=.25; }"""
 const FRASES := ["FORA FACEF!", "CHEGA DE\nBOLETO!", "MENSALIDADE\nZERO!", "GREVE JÁ!", "O POVO\nCOBRA!", "NINGUÉM\nDEVE NADA!"]
 const BANDEIRA := """shader_type spatial; render_mode cull_disabled;
 float seg(vec2 p){ const float an=0.6283185; float a=mod(atan(p.x,p.y)+an,2.0*an)-an; vec2 q=length(p)*vec2(cos(a),abs(sin(a))); vec2 u=vec2(1.0,0.0); vec2 v=0.382*vec2(cos(an),sin(an)); vec2 e=v-u; vec2 w=q-u; return (e.x*w.y-e.y*w.x)/length(e); }
 void vertex(){ float k=UV.x; VERTEX.z+=sin(k*7.0-TIME*7.0+UV.y*1.5)*0.13*k; VERTEX.y-=k*k*0.10; NORMAL=normalize(vec3(-cos(k*7.0-TIME*7.0+UV.y*1.5)*0.55*k,0.0,1.0)); }
 void fragment(){ vec2 p=(UV-vec2(0.36,0.5))*vec2(1.5,-1.0)/0.27; ALBEDO=mix(vec3(0.42,0.008,0.010),vec3(0.85,0.55,0.03),step(0.0,seg(p))); ROUGHNESS=0.9; EMISSION=ALBEDO*0.05; }"""
-var _apu: Boneco; var _povo := []; var _sala: Node3D; var _marcha: Node3D; var _modo := "comicio"; var _anda := 0.0; var _bate := false; var _fachos := []
+var _apu: Boneco; var _povo := []; var _sala: Node3D; var _marcha: Node3D; var _lula: Boneco; var _massa := []; var _mm := []; var _modo := "comicio"; var _anda := 0.0; var _bate := false; var _fachos := []
 static func pessoa(k: int) -> Boneco:
 	var b := Boneco.new(); Gente.corpo(b, "povo%d" % (k % 4 + 1)); b.scale = Vector3.ONE * (.95 + (k * 7 % 5) * .025); return b
 func _segura(b: Boneco, k: int) -> void:
@@ -22,20 +31,42 @@ static func _sh() -> Shader:
 	if not _shb: _shb = Shader.new(); _shb.code = BANDEIRA
 	return _shb
 func _palco() -> void:
-	var leve: bool = Jogo.op.qualidade == 0; _sala = Node3D.new(); _sala.position = PALCO; add_child(_sala); _bloco(_sala, Vector3(44, .1, 60), Vector3(0, -.05, 0), nivel.mat("damaged_concrete_floor", Color(.40, .40, .42), .7, .6)); var par: Material = nivel.mat("concrete_wall_006", Color(.42, .40, .38), .9)
-	for l in [-1, 1]: _bloco(_sala, Vector3(.4, 9, 60), Vector3(9.5 * l, 4.5, 0), par)
-	_bloco(_sala, Vector3(20, 9, .4), Vector3(0, 4.5, -16), par)
-	_marcha = Node3D.new(); _sala.add_child(_marcha)
-	for k in 14 if leve else 24:
+	var leve: bool = Jogo.op.qualidade == 0; _montar_arena(); _sala = Node3D.new(); _sala.position = ARENA; add_child(_sala); _marcha = Node3D.new(); _sala.add_child(_marcha); var frente := 12 if leve else 24
+	for k in frente:
 		var b := pessoa(k); _marcha.add_child(b); var col := k % 6; var fila := k / 6; b.position = Vector3((col - 2.5) * 1.25 + randf_range(-.22, .22) + (.55 if fila % 2 else 0.0), 0, -1.6 - fila * 1.45 + randf_range(-.25, .25)); b.fase = randf() * TAU; _segura(b, k); _povo.append({"b": b, "k": k, "f": randf() * TAU, "de": Vector3.ZERO, "ate": Vector3.ZERO, "t": 0.0, "corre": false, "sobe": 0.0})
-	_apu = Elenco.corpo("apu"); _sala.add_child(_apu); _apu.position = Vector3(0, .42, .2); _bloco(_sala, Vector3(.95, .42, .75), Vector3(0, .21, .2), nivel.mat("rough_pine_door", Color(.45, .33, .2), .6))
+	# O resto da multidão: malhas leves, todas desenhadas de quatro vezes
+	var sh := Shader.new(); sh.code = MASSA; var mt := ShaderMaterial.new(); mt.shader = sh; var n := GENTE - frente; var lug := []; var fz := 0
+	while lug.size() < n: # fileiras largas atrás e dos lados de quem está na frente
+		for c in 21: if lug.size() < n and (absi(c - 10) > 3 or fz > frente / 6): lug.append(Vector3((c - 10) * 1.12 + randf_range(-.3, .3), 0, -1.2 - fz * 1.25 + randf_range(-.3, .3)))
+		fz += 1
+	for v in 4:
+		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = load("res://assets/gente/multidao%d.res" % (v + 1)); mm.instance_count = (n + 3 - v) / 4; var i := MultiMeshInstance3D.new(); i.multimesh = mm; i.material_override = mt; i.custom_aabb = AABB(Vector3(-80, -2, -80), Vector3(160, 20, 160)); i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if Jogo.op.qualidade > 1 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _sala.add_child(i); _mm.append(mm)
+	for k in n: _massa.append({"p": lug[k], "g": randf_range(-.15, .15), "f": randf() * TAU, "e": randf_range(.94, 1.06), "c": randf_range(.75, 1.2), "de": Vector3.ZERO, "ate": Vector3.ZERO, "t": 0.0, "corre": false}); _modo_de(k, 0)
+	_desenha(0)
+	_apu = Elenco.corpo("apu"); _sala.add_child(_apu); _apu.position = Vector3(-.5, .42, .2); _bloco(_sala, Vector3(2.0, .42, .75), Vector3(0, .21, .2), nivel.mat("rough_pine_door", Color(.45, .33, .2), .6)).name = "Caixote"
+	_lula = Boneco.new(); Gente.corpo(_lula, "lula"); _sala.add_child(_lula); _lula.position = Vector3(.5, .42, .2)
 	if nivel.reator_usado and nivel.reator_id == "apu": _apu.armadura()
 	var a := BoneAttachment3D.new(); a.bone_name = "antebraco_d"; _apu.esq.add_child(a); var meg := Node3D.new(); meg.position = Vector3(0, -.33, .07); a.add_child(meg); _cil(meg, .032, .115, .30, Vector3(0, -.10, .10), _m(Color(.75, .74, .70), .5), Vector3(-1.1, 0, 0)); _cil(meg, .117, .120, .03, Vector3(0, -.17, .235), _m(Color(.55, .02, .02), .5), Vector3(-1.1, 0, 0))
-	for q in [[Vector3(3.2, 4.2, 4.5), 9.0, Color(1, .80, .60)], [Vector3(-3.8, 4.8, 2.0), 6.0, Color(.55, .68, 1)]]: var s := SpotLight3D.new(); s.position = q[0]; _sala.add_child(s); s.look_at(PALCO + Vector3(0, 1.1, -2)); s.light_energy = q[1]; s.spot_range = 18; s.spot_angle = 44; s.light_color = q[2]; s.shadow_enabled = Jogo.op.qualidade > 0
-	for q in [[-4.6, -5.0], [4.4, -3.0], [0.4, -10.0]]: # sinalizadores vermelhos na multidão
-		var o := OmniLight3D.new(); o.light_color = Color(1, .10, .05); o.omni_range = 9; o.light_energy = 5; o.position = Vector3(q[0], 1.4, q[1]); _sala.add_child(o); _fachos.append(o); Ruina.chama(_sala, Vector3(q[0], .1, q[1]), .55, false)
-func _orbita() -> void: pass
+	for q in [[Vector3(3.2, 4.2, 4.5), 9.0, Color(1, .80, .60)], [Vector3(-3.8, 4.8, 2.0), 6.0, Color(.55, .68, 1)]]: var s := SpotLight3D.new(); s.position = q[0]; _sala.add_child(s); s.look_at(ARENA + Vector3(0, 1.1, -2)); s.light_energy = q[1]; s.spot_range = 18; s.spot_angle = 44; s.light_color = q[2]; s.shadow_enabled = Jogo.op.qualidade > 0
+	for q in [[-9.0, -5.0], [9.0, -8.0], [-5.0, -17.0], [6.0, -22.0]]: # sinalizadores vermelhos na multidão
+		var o := OmniLight3D.new(); o.light_color = Color(1, .12, .06); o.omni_range = 13; o.light_energy = 5; o.position = Vector3(q[0], 2.6, q[1]); _marcha.add_child(o); _fachos.append(o)
+func _modo_de(k: int, m: int) -> void: var x: Dictionary = _massa[k]; _mm[k % 4].set_instance_custom_data(k / 4, Color(x.f, m, x.c, 0))
+func _desenha(dt: float) -> void:
+	for k in _massa.size():
+		var x: Dictionary = _massa[k]
+		if x.corre:
+			var d: Vector3 = x.ate - x.de; x.t = minf(1.0, x.t + dt / x.dura); if x.t >= 0: x.p = (x.de as Vector3).lerp(x.ate, x.t)
+			x.g = atan2(d.x, d.z)
+			if x.t >= 1.0: x.corre = false; if _bate or _modo == "ataque": var o: Vector3 = ALVO - x.p; x.g = atan2(o.x, o.z); _modo_de(k, 3)
+		elif _modo == "marcha": x.p.z += _anda * dt
+		_mm[k % 4].set_instance_transform(k / 4, Transform3D(Basis(Vector3.UP, x.g).scaled(Vector3.ONE * x.e), x.p))
 func _poses(dt: float) -> void:
+	super(dt); _desenha(dt)
+	if _lula.visible: # acena, aponta e marcha junto
+		if _modo == "marcha": _lula.andar(dt, 1.5)
+		else: _lula.parado(_t)
+		_lula.r("braco_e", -2.6 + sin(_t * 7) * .12, 0, .25 + sin(_t * 7) * .22); _lula.r("antebraco_e", -.35); _lula.r("cabeca", -.05, sin(_t * 1.3) * .25)
+		if _modo != "marcha": _lula.r("braco_d", -1.25 + sin(_t * 5) * .22, 0, -.05); _lula.r("antebraco_d", -.75 - sin(_t * 5) * .25)
 	_apu.parado(_t); _apu.r("braco_d", -1.55, .1, .25); _apu.r("antebraco_d", -1.60, -.35); _apu.r("braco_e", -2.55 + sin(_t * 9) * .28, 0, .25); _apu.r("antebraco_e", -.55 - sin(_t * 9) * .3); _apu.r("cabeca", -.08, sin(_t * 1.6) * .22); _apu.r("coluna", .06 + sin(_t * 4.5) * .03)
 	for i in _fachos.size(): _fachos[i].light_energy = 4.2 + sin(_t * 17 + i * 2) + sin(_t * 41 + i) * .7
 	if _anda > 0: _marcha.position.z += _anda * dt
@@ -62,53 +93,31 @@ func _pancada(b: Boneco) -> void:
 	f._impacto = f.global_basis.inverse() * b.global_basis.z * .35; _treme = maxf(_treme, .35)
 func _cena() -> void:
 	# 1. O comício
-	_cam.fov = 50; _plano(PALCO, Vector3(1.0, 1.25, 3.3), Vector3(0, 1.65, 0), Vector3(-.5, 1.45, 2.7), Vector3(0, 1.75, 0), 3.9); _som("protesto", -9); await _esp(.35); await _voz("a01")
-	# 2. A marcha
-	_modo = "marcha"; _anda = 1.55; _apu.position = Vector3(0, 0, -.35); _apu.get_parent().remove_child(_apu); _marcha.add_child(_apu); for x in _sala.get_children(): if x is MeshInstance3D and (x.mesh as BoxMesh) and (x.mesh as BoxMesh).size.y == .42: x.visible = false
-	_cam.fov = 56; _plano(PALCO, Vector3(-2.6, .55, 3.0), Vector3(0, 1.35, -2.0), Vector3(-1.7, .75, 5.6), Vector3(0, 1.45, 0), 2.5); _som("protesto", 5); _fala.text = "FORA, FACEF!   FORA, FACEF!"; await _esp(1.5)
-	_cam.fov = 60; _plano(PALCO, Vector3(3.4, 4.6, 4.8), Vector3(0, .8, -1.5), Vector3(2.2, 5.6, 6.0), Vector3(0, .8, 0), 2.0); await _esp(1.4); _fala.text = ""
-	var f = nivel.facef
-	if is_instance_valid(f): await _atacar(f)
+	_cam.fov = 50; _plano(ARENA, Vector3(1.2, 1.35, 3.5), Vector3(0, 1.70, 0), Vector3(-.5, 1.55, 2.9), Vector3(0, 1.80, 0), 5.6); _som("protesto", -9); await _esp(.3); await _voz("y21"); await _voz("a01")
+	# 2. A marcha dos 500
+	_modo = "marcha"; _anda = 1.9; for k in _massa.size(): _modo_de(k, 1)
+	(_sala.get_node("Caixote") as Node3D).visible = false; for b in [_apu, _lula]: b.position = Vector3(b.position.x * 1.6, 0, -.35); _sala.remove_child(b); _marcha.add_child(b)
+	_cam.fov = 58; _plano(ARENA, Vector3(-3.0, .7, 4.0), Vector3(0, 1.4, -2.0), Vector3(-2.0, .9, 7.6), Vector3(0, 1.5, 0), 2.4); _som("protesto", 6); _fala.text = "FORA, FACEF!   FORA, FACEF!"; await _esp(1.7)
+	_plano(ARENA, Vector3(13, 7.5, 13), Vector3(0, 0, -4), Vector3(8, 13, 18), Vector3(0, 0, -7), 2.4); await _esp(2.2); _fala.text = ""
+	if _trazer(): await _atacar(); await _volta_ao_jogo(FORCA, "O POVO ARRANCOU 40% DA VIDA DELE")
 	_fim()
-func _atacar(f) -> void:
-	f._laser.apagar(); var gig: bool = f is Gigante or f is Monstro
-	if not f.fantoche and not gig and f.modo != f.M.CHAO: f._modo(f.M.CHAO); f.global_position = nivel.no_chao(f.global_position, .05); f.rotation = Vector3(0, f.rotation.y, 0)
-	if gig and f.estado != f.E.MORTO: f._mudar(f.E.CACAR)
-	var c: Vector3 = f.centro(); var chao: float = f.global_position.y; var pe := Vector3(c.x, chao, c.z); var esp := get_world_3d().direct_space_state
-	# Lados livres: por onde a multidão chega e de onde a câmera olha
-	var lados := []; for k in 16: var d := Vector3(cos(k * TAU / 16), 0, sin(k * TAU / 16)); var h := esp.intersect_ray(PhysicsRayQueryParameters3D.create(pe + Vector3.UP * .9, pe + Vector3.UP * .9 + d * 8.0, 17 | 32)); lados.append([pe.distance_to(Vector3(h.position.x, chao, h.position.z)) - .4 if h else 7.6, d])
-	lados.sort_custom(func(a, b): return a[0] > b[0]); var frente: Array = lados[0]; var outro: Array = frente
-	for l in lados: if l[1].dot(frente[1]) < -.2 and l[0] > 2.5: outro = l; break
-	if f is Gigante: frente = [13.5, Vector3(0, 0, -1)]; outro = [9.0, Vector3(.6, 0, -.8)]
-	elif gig: frente = [7.5, Vector3(0, 0, -1)]; outro = [7.5, Vector3(.7, 0, -.7)]
-	var raio := 2.1 if f is Gigante else (1.5 if gig else 1.05); _modo = "ataque"; _anda = 0; _apu.visible = false; _sala.visible = false; var usados := 0
-	for i in _povo.size():
-		var x: Dictionary = _povo[i]; var b: Boneco = x.b; _marcha.remove_child(b); add_child(b); var achou := false
-		for tent in 16: # um lugar em volta dele que não fique dentro de parede ou móvel
-			var a := (i * 2.399 + tent * .9); var r := raio + (.0 if i % 3 == 0 else (.62 if i % 3 == 1 else 1.25)); var q := pe + Vector3(cos(a), 0, sin(a)) * r; if not gig and not esp.intersect_ray(PhysicsRayQueryParameters3D.create(pe + Vector3.UP * .8, q + Vector3.UP * .8 + (q - pe).normalized() * .3, 17)).is_empty(): continue
-			var tapa: bool = (q - pe).normalized().dot(frente[1]) > .72; if tapa: continue # não tampa a câmera
-			x.ate = q; achou = true; break
-		if not achou: b.visible = false; continue
-		var l: Array = frente if i % 2 else outro; x.de = pe + l[1] * minf(l[0], 7.0) * (randf_range(.40, .55) if l == frente else randf_range(.75, 1.0)) + l[1].cross(Vector3.UP) * randf_range(-.6, .6); x.olha = pe; x.t = -randf_range(0, .45); x.corre = true; x.sobe = randf_range(0, 1); b.global_position = x.de; usados += 1
-	if Jogo.teste: print("OK    " if usados >= 6 else "FALHA ", "manifestantes em volta dele: ", usados)
-	var luz := OmniLight3D.new(); luz.light_color = Color(1, .70, .50); luz.omni_range = 14 if gig else 7.5; luz.light_energy = 3.2 if gig else 2.0; luz.shadow_enabled = Jogo.op.qualidade > 1; add_child(luz); luz.global_position = pe + frente[1] * raio * 1.6 + Vector3.UP * (6.0 if f is Gigante else (3.6 if gig else 2.5))
-	var o := pe + Vector3.UP * (4.6 if f is Gigante else (1.7 if gig else 1.1)); var dist: float = minf(frente[0], 5.6 if not gig else (13.5 if f is Gigante else 7.0)); var lat: Vector3 = frente[1].cross(Vector3.UP); var alt := 2.2 if f is Gigante else (1.7 if gig else 1.35)
-	_cam.fov = 62; _plano(o, frente[1] * dist + Vector3.UP * alt + lat * .25, Vector3.ZERO, frente[1] * dist * .84 + Vector3.UP * alt * .9 - lat * .25, Vector3.ZERO, 2.2); _bate = true; _som("protesto", 6, 1.08); _som("passo1", 6, .8); f.falar("rugido", 7, .8 if not gig else .5); await _anima(f, 2.1)
-	_cam.fov = 52; _plano(o, frente[1] * dist * .60 + lat * minf(.5, dist * .15) + Vector3.UP * alt * .55, Vector3(0, .15, 0), frente[1] * dist * .5 - lat * minf(.4, dist * .12) + Vector3.UP * alt * .5, Vector3(0, .15, 0), 1.6); f.falar("grito", 9, .7 if not gig else .5); await _anima(f, 1.5)
-	_treme = 1.3; _som("carne", 10, .5); _branco.color = Color(.75, .02, .01); _branco.modulate.a = .4; create_tween().tween_property(_branco, "modulate:a", 0.0, .4); f.pedacos.ao_acaso(8)
-	if not f.fantoche: f.dano_puro(f.vida * FORCA)
-	# Ele se sacode e o povo corre
-	_bate = false; if f.estado != f.E.MORTO: f.falar("rugido", 10, .75 if not gig else .45)
-	for x in _povo: if x.b.visible: var l: Array = outro; x.de = x.b.global_position; x.ate = pe + l[1] * minf(l[0], 7.6) * (.55 if l == frente else 1.0) + l[1].cross(Vector3.UP) * randf_range(-.6, .6); x.t = -randf_range(0, .2); x.corre = true; x.sobe = .3
-	_fala.text = "O POVO ARRANCOU 40% DA VIDA DELE"; _cam.fov = 60; _plano(o, frente[1] * dist * .9 + Vector3.UP * alt * 1.1, Vector3.ZERO, frente[1] * dist * .96 + Vector3.UP * alt * 1.2, Vector3.ZERO, 1.5); await _anima(f, 1.5)
-func _anima(f, s: float) -> void:
-	## O Facef se debate enquanto apanha.
-	var t := 0.0
-	while t < s and not _pulou:
-		await get_tree().process_frame
-		if get_tree().paused: continue
-		if not is_instance_valid(f): return
-		var dt := get_process_delta_time(); t += dt; f._tempo += dt; f._animar(dt, .8 if f is Criatura else 0.0)
-func _fim() -> void:
-	var f = nivel.facef; if nivel.onibus and is_instance_valid(f) and "_prox" in f: f._prox = 3.0
-	super()
+func _corre(k: int, ate: Vector3, vel: float) -> void: var x: Dictionary = _massa[k]; x.de = x.p; x.ate = ate; x.dura = maxf(.3, x.de.distance_to(ate) / vel); x.t = -randf_range(0, .25) / x.dura; x.corre = true; _modo_de(k, 2)
+func _atacar() -> void:
+	_botar(ALVO, PI); _mexe = 0.0; _modo = "ataque"; _anda = 0; _apu.visible = false; _f.falar("rugido", 7, .8 if g < 2 else .5); var pe := ARENA + ALVO; var r0 := 2.6 if _f is Gigante else (1.7 if g > 1.4 else 1.15); var tot := 0
+	# Cada um corre para o seu lugar na roda; quem está na frente fecha primeiro
+	for x in _povo + [{"b": _lula, "k": 4, "f": 0.0, "t": 0.0, "sobe": 0.0, "lula": true}]:
+		var b: Boneco = x.b; b.get_parent().remove_child(b); add_child(b); var a: float = tot * TAU / (_povo.size() + 1) + .3; if x.has("lula"): a = -PI * .5 - .75; _povo.append(x)
+		if absf(angle_difference(a, -2.05)) < .5: a += PI
+		b.position = pe + Vector3(randf_range(-4, 4), 0, -11 - randf() * 3); x.de = b.position; x.ate = pe + Vector3(cos(a), 0, sin(a)) * (r0 + (tot % 3) * .45); x.olha = pe; x.t = -randf_range(0, .1); x.corre = true; tot += 1
+	var fila := []; for k in _massa.size(): fila.append(k); _massa[k].p = ALVO + Vector3(_massa[k].p.x, 0, -13 - (k / 21) * 1.0)
+	var i := -1
+	for k in fila.size(): # abre um corredor para a câmera ver o Facef apanhando
+		var a := 0.0; var r := 0.0
+		while true: i += 1; a = i * 2.39996; r = sqrt(pow(r0 + 1.4, 2) + i * .21); if absf(angle_difference(a, -2.05)) > .42 or r > 8.0 * maxf(1, g * .85): break
+		_corre(fila[k], ALVO + Vector3(cos(a), 0, sin(a)) * r, randf_range(8.5, 11.0)); tot += 1
+	if Jogo.teste: print("OK    " if tot >= GENTE else "FALHA ", "pessoas em volta dele: ", tot)
+	for q in [Vector3(4, 7, -5), Vector3(-6, 6, 4)]: var luz := OmniLight3D.new(); luz.light_color = Color(1, .66, .45); luz.omni_range = 26; luz.light_energy = 7; luz.shadow_enabled = false; add_child(luz); luz.global_position = pe + q * maxf(1, g * .7)
+	_bate = true; _cam.fov = 60; _plano(pe, Vector3(9, 3.2, 3) * maxf(1, g * .8), Vector3(0, 1, -4), Vector3(8, 5.0, 6) * maxf(1, g * .8), Vector3(0, 1, 0), 1.9); _som("protesto", 6, 1.08); _som("passo1", 6, .8); _som("mega", -6, .6); create_tween().tween_property(self, "_treme", .5, 1.0); await _esp(1.8)
+	_cam.fov = 46; var alto := Vector3(0, 1.25 * g, 0); _plano(pe, Vector3(-2.0, 2.3, -4.2) * maxf(1, g * .85), alto, Vector3(-1.6, 1.9, -3.2) * maxf(1, g * .85), alto, 2.2); _f.falar("grito", 9, .7 if g < 2 else .5); await _esp(2.0)
+	_cam.fov = 62; _plano(pe, Vector3(5, 9, -9) * maxf(1, g * .6), Vector3(0, .5, 0), Vector3(9, 15, -13) * maxf(1, g * .6), Vector3(0, 0, 0), 2.4); _som("protesto", 6, .95); _fala.text = "500 CONTRA 1"; await _esp(2.1); _fala.text = ""
+	_treme = 1.4; _som("carne", 10, .5); _som("mega", 4, .8); _branco.color = Color(.75, .02, .01); _branco.modulate.a = .6; create_tween().tween_property(_branco, "modulate:a", 0.0, .5); await _esp(.3); _bate = false; _sala.visible = false; for x in _povo: x.b.visible = false

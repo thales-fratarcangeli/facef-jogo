@@ -22,6 +22,9 @@ G={
 "wilson":dict(alt=1.74,macro=dict(age=.72,muscle=.45,weight=.93,height=.45,race=R(0,.85,.15)),pele="jartur69_middleage_slavic_male_with_genitals_and_beard",alvos={"stomach/stomach-pregnant-incr":.55,"head/head-fat-incr":.5,"nose/nose-volume-incr":.5,"chin/chin-jaw-drop-incr":.2},
   sobr="eyebrow009",pecas=[(C+"elvs_male_shirt_untucked_bd1","camisa",{}),(C+"mindfront_male_trousers_2","calca",{}),(C+"shoes03","sapato",{}),(H+"short02","cabelo",dict(sob=1)),(C+"elvs_male_flat_cap1","bone",{})],bigode=1),
 }
+# caricatura do presidente, para o protesto do Apu
+G["lula"]=dict(alt=1.68,macro=dict(age=.82,muscle=.42,weight=.80,height=.4,race=R(0,.85,.15)),pele="jartur69_old_slavic_male_with_genitals_and_beard",alvos={"stomach/stomach-pregnant-incr":.30,"head/head-round":.35,"head/head-fat-incr":.30,"nose/nose-volume-incr":.65,"nose/nose-width3-incr":.35},
+  sobr="eyebrow009",pecas=[(C+"toigo_male_suit_3","terno",{}),(C+"shoes03","sapato",{}),(H+"short02","cabelo",{})],bigode=1)
 CAL=["elvs_jeans_straight_leg","punkduck_male_classic_jeans","elvs_male_trouser","mindfront_male_trousers_1"]
 for i_,(ra,pe_,cb,sb) in enumerate([(R(0,1,0),"young_caucasian_male2","short02","eyebrow006"),(R(.1,.3,.6),"young_african_male","afro01","eyebrow004"),(R(.05,.75,.2),"toigo_light_skin_male_bronze","short04","eyebrow009"),(R(.4,.5,.1),"middleage_caucasian_male","short01","eyebrow010")]):
     G["povo%d"%(i_+1)]=dict(alt=1.70+.04*i_,macro=dict(age=.45+.09*i_,muscle=.5+.05*i_,weight=.45+.10*i_,height=.5,race=ra),pele=pe_,alvos={"head/head-round":.2*i_,"nose/nose-volume-incr":.15*i_},sobr=sb,leve=1,pecas=[(C+"toigo_basic_tucked_t-shirt","camisa",{}),(C+CAL[i_],"calca",{}),(C+["shoes05","shoes04","shoes03","shoes05"][i_],"tenis",{}),(H+cb,"cabelo",{})])

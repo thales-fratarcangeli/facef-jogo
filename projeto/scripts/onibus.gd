@@ -49,7 +49,7 @@ func _montar_teto(ferro: Material, g: StaticBody3D) -> void:
 func _ready() -> void:
 	var queimou: bool = nivel.destruida; nivel.destruida = false; nivel.em_cena = not pular; _largar_faculdade(); _tela(); _montar_onibus(); _montar_estrada()
 	_motor = AudioStreamPlayer.new(); _motor.stream = Jogo.laco("motor"); _motor.volume_db = -60; add_child(_motor); _motor.play()
-	var a: Environment = nivel.amb; a.background_color = Color(.050, .068, .115); a.ambient_light_color = Color(.45, .58, .85); a.ambient_light_energy = .75; a.fog_light_color = Color(.045, .060, .100); a.fog_density = .011; a.volumetric_fog_density = .010; a.volumetric_fog_length = 40
+	var a: Environment = nivel.amb; a.background_color = Color(.050, .068, .115); a.ambient_light_color = Color(.45, .58, .85); a.ambient_light_energy = .75; a.fog_light_color = Color(.045, .060, .100); a.fog_density = .011; a.volumetric_fog_density = .010; a.volumetric_fog_length = 40; Ceu.por(a, "noite", Color(1.0, 1.3, 2.1) * .42)
 	if pular: _comecar()
 	else: _cena(queimou)
 
@@ -62,7 +62,7 @@ func destruir() -> void:
 			no.scale.y = randf_range(.22, .45); no.rotation = Vector3(randf_range(-.12, .12), randf_range(-.3, .3), randf_range(-.16, .16)); Ruina.chama(no, Vector3(0, 6, 0), 4.0, false)
 		elif no.has_meta("poste"): no.rotation.z = randf_range(.5, 1.25) * (1 if randf() < .5 else -1); for l in no.find_children("*", "SpotLight3D", true, false): l.visible = false
 	for k in 12: var f := Node3D.new(); add_child(f); Ruina.chama(f, Vector3.ZERO, randf_range(1.2, 2.2), k % 2 == 0); _anexar(f, Vector3(randf_range(7.5, 13) * (1 if k % 2 else -1), 0, -95 + k * 12.5), 150)
-	var a: Environment = nivel.amb; a.background_color = Color(.115, .055, .035); a.fog_light_color = Color(.10, .050, .032); a.ambient_light_color = Color(1, .68, .50); a.ambient_light_energy = .65
+	var a: Environment = nivel.amb; Ceu.por(a, "fogo", Color(.30, .11, .06), .2); a.background_color = Color(.115, .055, .035); a.fog_light_color = Color(.10, .050, .032); a.ambient_light_color = Color(1, .68, .50); a.ambient_light_energy = .65
 func _largar_faculdade() -> void:
 	## A faculdade não volta mais: solta tudo para o jogo ficar leve na estrada.
 	_limpar_nivel(); var j = nivel.jogador
@@ -75,7 +75,7 @@ func _limpar_nivel() -> void:
 	for b in nivel.bichos.duplicate(): if is_instance_valid(b): b.sumir()
 	for l in [nivel.portas, nivel.bujoes, nivel.minis, nivel.bichos, nivel._piscam, nivel._marcas, nivel._capsulas]: l.clear()
 	nivel.fantoches = nivel.fantoches.filter(func(x): return is_instance_valid(x) and x is Remoto); Rede.boletos.clear(); nivel.facef = null; nivel.metra_item = null
-	for c in nivel.get_children(): if c != self and c != j and c != nivel.hud and not (c is Remoto or c is AudioStreamPlayer or c is WorldEnvironment): c.queue_free()
+	for c in nivel.get_children(): if c != self and c != j and c != nivel.hud and not (c is Remoto or c is AudioStreamPlayer or c is WorldEnvironment or c is Espelho): c.queue_free()
 
 # ---------- o que o resto do jogo pergunta sobre o lugar ----------
 func altura(p: Vector3) -> float: return 0.0 if posto or motos and motos.pronto else PISO if absf(p.x - B.x) < 1.6 and absf(p.z - B.z) < 5.75 else 0.0
@@ -155,7 +155,8 @@ func _montar_onibus() -> void:
 # ---------- estrada ----------
 func _montar_estrada() -> void:
 	var c := StaticBody3D.new(); c.collision_layer = 1; add_child(c); _solido(Vector3(60, .4, 200), B + Vector3(0, -.2, 0), c)
-	for x in [[12.0, 0.0, Color(.75, .77, .84), 0.0], [70.0, 41.0, Color(.26, .25, .21), -.03], [70.0, -41.0, Color(.26, .25, .21), -.03]]:
+	var g := SurfaceTool.new(); g.begin(Mesh.PRIMITIVE_TRIANGLES); nivel._quad(g, Vector3(-6, 0, 110), Vector3(12, 0, 0), Vector3(0, 0, -250), 3.0); var pista := MeshInstance3D.new(); pista.mesh = g.commit(); var ma: ShaderMaterial = nivel.mat("asphalt_02", Color(.52, .54, .60), .5, .80); ma.set_shader_parameter("esc", 3.0); pista.material_override = ma; pista.position = B; add_child(pista); _chao.append(ma) # asfalto molhado: reflete o que está em volta
+	for x in [[70.0, 41.0, Color(.26, .25, .21), -.03], [70.0, -41.0, Color(.26, .25, .21), -.03]]:
 		var m := StandardMaterial3D.new(); m.albedo_texture = load("res://assets/texturas/damaged_concrete_floor_diff.jpg"); m.normal_enabled = true; m.normal_texture = load("res://assets/texturas/damaged_concrete_floor_nor.jpg"); m.albedo_color = x[2]; m.roughness = .65; m.uv1_scale = Vector3(x[0] / 4.0, 50, 1)
 		var i := MeshInstance3D.new(); var p := PlaneMesh.new(); p.size = Vector2(x[0], 200); i.mesh = p; i.material_override = m; i.position = B + Vector3(x[1], x[3], 0); add_child(i); _chao.append(m)
 	var tinta := _cor(Color(.55, .50, .30), .8); for k in 15: _anexar(_bloco(Vector3(.16, .012, 3.0), Vector3(0, .006, 0), tinta, false, Vector3.ZERO, self), Vector3(0, .006, -80 + k * 10), 150)
@@ -167,13 +168,11 @@ func _montar_estrada() -> void:
 		var no := Node3D.new(); add_child(no); no.set_meta("poste", 1); var s := 1 if k % 2 else -1; var p: Node3D = load("res://assets/modelos/street_lamp_01/street_lamp_01.gltf").instantiate(); p.scale = Vector3.ONE * 1.5; p.rotation.y = PI / 2; no.add_child(p)
 		if k % 3 != 2: var l := SpotLight3D.new(); l.position = Vector3(-.6 * s, 5.6, 0); l.rotation.x = -PI / 2; l.spot_range = 10; l.spot_angle = 58; l.light_energy = 12; l.light_color = Color(1, .70, .38); no.add_child(l)
 		_anexar(no, Vector3(6.6 * s, 0, -95 + k * 21.4), 150)
-	var parede: Material = nivel.mat("concrete_wall_006", Color(.30, .29, .28), .9); var jan := _acesa(Color(1, .25, .08), 1.2)
-	for k in 8:
-		var no := Node3D.new(); add_child(no); no.set_meta("predio", 1); var s := 1 if k % 2 else -1; var t := Vector3(randf_range(7, 11), randf_range(6, 15), randf_range(9, 14)); _bloco(t, Vector3(0, t.y / 2, 0), parede, false, Vector3.ZERO, no)
-		for q in 3: if randf() < .6: _bloco(Vector3(.05, 1.3, .9), Vector3(-t.x / 2 * s, randf_range(2, t.y - 1.5), randf_range(-3, 3)), jan, false, Vector3.ZERO, no)
-		_anexar(no, Vector3(29.0 * s, 0, -95 + k * 18.7), 150)
+	cidade = Cidade.new(nivel) # na estrada, prédios soltos no escuro; na fase da moto, a avenida inteira
+	for k in 6: var s := 1 if k % 2 else -1; var no := cidade.predio(20 + k, 11.0 + k % 3 * 2.0, 2 + k % 4); no.rotation.y = -PI / 2 * s; add_child(no); _anexar(no, Vector3(24.0 * s, 0, -95 + k * 25.0), 150)
 	var lua := DirectionalLight3D.new(); lua.rotation = Vector3(-.8, 2.6, 0); lua.light_color = Color(.50, .64, 1); lua.light_energy = 1.5; lua.shadow_enabled = Jogo.op.qualidade > 0; add_child(lua)
-func _anexar(n: Node3D, p: Vector3, l: float) -> void: n.position = B + p; _passa.append([n, l])
+var cidade: Cidade; var _andou := 0.0
+func _anexar(n: Node3D, p: Vector3, l: float, ate := 55.0) -> void: n.position = B + p; _passa.append([n, l, ate])
 func _arvore(k: int) -> ArrayMesh:
 	var st := SurfaceTool.new(); var ru := RandomNumberGenerator.new(); ru.seed = 40 + k
 	var galho := func(a: Vector3, b: Vector3, r0: float, r1: float): var c := CylinderMesh.new(); c.bottom_radius = r0; c.top_radius = r1; c.height = a.distance_to(b); c.radial_segments = 6; c.rings = 1; var y := (b - a).normalized(); var x := y.cross(Vector3(.3, .1, .9)).normalized(); st.append_from(c, 0, Transform3D(Basis(x, y, x.cross(y)), (a + b) / 2))
@@ -187,8 +186,11 @@ func _physics_process(dt: float) -> void:
 	_t += dt; tranco = move_toward(tranco, 0, dt * 1.4)
 	if not _comecou: return
 	_v = move_toward(_v, vel, dt * (7 if vel > 0 else 11))
-	for x in _passa: x[0].position.z += _v * dt; if x[0].position.z > B.z + 55: x[0].position.z -= x[1]
-	for m in _chao: m.uv1_offset.y = fmod(m.uv1_offset.y - _v * dt / 4.0, 1.0)
+	for x in _passa: x[0].position.z += _v * dt; if x[0].position.z > B.z + x[2]: x[0].position.z -= x[1]
+	_andou += _v * dt
+	for m in _chao:
+		if m is ShaderMaterial: m.set_shader_parameter("rola", _andou)
+		else: m.uv1_offset.y = fmod(m.uv1_offset.y - _v * dt / 4.0, 1.0)
 	for r in _rodas: r.rotate_x(-_v * dt / .5)
 	# O que cai do ônibus fica para trás, junto com a estrada
 	for c in nivel.get_children():

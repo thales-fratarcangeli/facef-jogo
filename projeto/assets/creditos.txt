@@ -14,7 +14,7 @@ Licença: creativecommons.org/licenses/by/4.0
 
 Domínio público (CC0), com agradecimento
 Corpos, rostos e roupas: MakeHuman / MPFB e comunidade
-Objetos e texturas: Poly Haven
+Objetos, texturas e céus HDRI: Poly Haven (CC0)
 Efeitos sonoros: Freesound, coleção FSD50K (somente CC0)
 
 Motor: Godot Engine (licença MIT) - godotengine.org/license

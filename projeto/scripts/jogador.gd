@@ -168,7 +168,7 @@ func _process(dt: float) -> void:
 var moto: Moto; var empurrao := Vector3.ZERO; var _vira := 0.0
 func _pilotar(dt: float) -> void:
 	## Frente sempre acelera; os lados seguem para onde a pessoa está olhando.
-	var i := Input.get_vector("esq", "dir", "frente", "tras"); var s := 1.0 if cos(rotation.y) > 0 else -1.0; _corre = false; empurrao = empurrao.lerp(Vector3.ZERO, 1 - exp(-dt * 3))
+	var i := Input.get_vector("esq", "dir", "frente", "tras"); var s := 1.0 if cos(rotation.y) > 0 else -1.0; _corre = false; _corr_t = move_toward(_corr_t, 0.0, dt * 5); empurrao = empurrao.lerp(Vector3.ZERO, 1 - exp(-dt * 3))
 	var h := Vector3(velocity.x, 0, velocity.z).lerp(Vector3(i.x * s * 7.5, 0, i.y * 6.5) + empurrao, 1 - exp(-dt * 5)); velocity = Vector3(h.x, 0, h.z); move_and_slide(); global_position.y = Onibus.B.y + .02
 	_alt = lerpf(_alt, 1.52, 1 - exp(-dt * 9)); cabeca.position = Vector3(0, _alt, .12)
 	if _vira != 0: var p := move_toward(0, _vira, dt * 14); rotation.y += p; _vira -= p

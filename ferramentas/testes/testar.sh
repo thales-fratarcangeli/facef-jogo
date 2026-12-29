@@ -12,7 +12,8 @@ abrede(){ ab $1_host "--rede --passeio --pular --sala --porta=$2 --personagem=ce
 dupla bus2 27998 talao positanga "--onibus --curto" & so motos "--motos --personagem=ceo" & wait
 dupla povo 27997 apu ceo & so apu --personagem=apu & wait
 so chegada "--posto --chegada --personagem=apu" & so cenas "--posto --luta --filma --personagem=ceo" & wait
-dupla final 27991 china talao "--posto --final" & wait ) &
+dupla final 27991 china talao "--posto --final" & wait
+so luae "--especiais --estrada --personagem=positanga" & so livroe "--especiais --estrada --personagem=china" & so grafico --grafico & wait ) &
 ( so mapa "--mapa --personagem=apu" & so protesto "--protesto --personagem=apu" & so protestoe "--protesto --estrada --personagem=apu" & wait
 so katana "--katana --personagem=liro" & so reator_so "--reator --personagem=liro" & so estrada "--reator --estrada --personagem=apu" & wait
 abrede abonline 27994 & so talao --personagem=talao & wait
@@ -22,7 +23,9 @@ so terceira "--visao3 --personagem=positanga" & so terceira_doze "--visao3 --per
 dupla explorar 27992 china talao --explorar & so explorar "--explorar --personagem=liro" & wait
 so heli "--heli --personagem=liro" & ab abertura "" & ab pulada --pular & wait
 dupla motos 27996 china liro --motos & wait
-dupla escola 27999 talao liro & wait ) &
+dupla escola 27999 talao liro & wait
+dupla lua 27990 talao positanga & so luaso "--especiais --personagem=positanga" & wait
+dupla livro 27989 apu china & so livroso "--especiais --personagem=china" & wait ) &
 wait
 python3 ../ferramentas/scripts/armadilha_elif.py . > "$S/t_armadilha.txt"; sed -i 's/^ARMADILHAS/FALHAS/' "$S/t_armadilha.txt"
 R=0; for f in "$S"/t_*.txt; do echo "$(basename $f .txt): $(grep -c ^OK $f) ok"; grep -E "^FALHA |SCRIPT ERROR" $f | sort | uniq -c; grep -qE "^FALHAS.* 0$" $f && ! grep -qE "^FALHA |SCRIPT ERROR|^FALHAS.* [1-9]" $f || R=1; done

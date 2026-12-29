@@ -112,7 +112,7 @@ func _entulho() -> void:
 	var base := MeshInstance3D.new(); var bb := BoxMesh.new(); bb.size = Vector3(lx - ma - .1, n.H - .06, n._pz[11]); base.mesh = bb; base.material_override = n.mat("concrete_wall_006", Color(.35, .33, .30), .9); base.position = Vector3((lx + ma) / 2 + .05, (n.H - .06) / 2, n._pz[11] / 2); add_child(base)
 	for k in 9: var a := k * TAU / 9 + .3; chama(self, Vector3(lx / 2 + cos(a) * (lx / 2 + 9), 0, lz / 2 + sin(a) * (lz / 2 + 9)), randf_range(1.8, 3.0), false)
 func _ceu() -> void:
-	var a: Environment = nivel.amb; a.background_color = Color(.085, .045, .032); a.ambient_light_color = Color(.95, .66, .50); a.ambient_light_energy = .62; a.fog_light_color = Color(.075, .040, .028); a.fog_density = .016
+	var a: Environment = nivel.amb; Ceu.por(a, "fogo", Color(.36, .15, .09)); a.background_color = Color(.085, .045, .032); a.ambient_light_color = Color(.95, .66, .50); a.ambient_light_energy = .62; a.fog_light_color = Color(.075, .040, .028); a.fog_density = .016
 	var l := DirectionalLight3D.new(); l.rotation = Vector3(-.75, .7, 0); l.light_color = Color(1, .66, .44); l.light_energy = 1.1; l.shadow_enabled = Jogo.op.qualidade > 0; l.directional_shadow_max_distance = 35; add_child(l); nivel.jogador.camera.far = 120
 func _process(dt: float) -> void:
 	_t += dt; for i in _fogos.size(): var l: OmniLight3D = _fogos[i]; l.light_energy = l.get_meta("e") * (.8 + .22 * sin(_t * 9.3 + i * 2.1) + .16 * sin(_t * 23.0 + i))

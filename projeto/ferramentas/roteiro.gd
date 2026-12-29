@@ -45,12 +45,9 @@ func rodar(n) -> void:
 		for b in n.bichos: b._t = b.duracao
 		await esp.call(1.4); ok(n.bichos.is_empty() and n.find_children("*", "Bicho", true, false).is_empty(), "touro e urso somem no fim do tempo")
 	if id == "china":
-		ve.call(2, 5, 0, .1, -90, -.05); por_f.call(6, 5, 0, .1); await esp.call(.3); await foto.call("garrafa"); var v0: float = f.vida; j.especial(); await esp.call(1.0); await foto.call("livro"); await esp.call(.35); ok(n.bichos.size() == 1 and n.bichos[0].tipo == "bode", "livro invoca o Anti-FACEF")
-		var t0 := Time.get_ticks_msec(); await esp.call(.5); await foto.call("bode")
-		for i in 60: await esp.call(.1); if f.vida < v0: break
-		await foto.call("bode_ataque"); ok(f.vida < v0, "Anti-FACEF ataca o Facef")
-		while not n.bichos.is_empty() and Time.get_ticks_msec() - t0 < 15000: await esp.call(.1)
-		var s := (Time.get_ticks_msec() - t0) / 1000.0 + .3; ok(absf(s - 10.0) < 1.0, "Anti-FACEF some em %.1f s, dano total %d" % [s, v0 - f.vida]); await esp.call(1.0)
+		ve.call(2, 5, 0, .1, -90, -.05); por_f.call(6, 5, 0, .1); await esp.call(.3); await foto.call("garrafa"); f.vida = f.VIDA; var v0: float = f.vida; j.especial(); await esp.call(.3); ok(n.em_cena, "o submundo começa")
+		for q in 400: if n.em_cena: await esp.call(.1)
+		ok(not n.em_cena and absf(f.vida - v0 * .55) < 60, "o submundo tira 45%% (%d para %d)" % [v0, f.vida]); await esp.call(1.0)
 		f.vida = f.VIDA; f.velocity = Vector3.ZERO; f._impacto = Vector3.ZERO
 	if id == "liro":
 		ve.call(2, 5, 0, .1, -90, 0); por_f.call(6, 5, 0, .1); f.vida = f.VIDA; j.especial(); ok(n.em_cena and j.usos_cena == 1, "helicóptero começa a cutscene")
@@ -94,7 +91,9 @@ func rodar(n) -> void:
 		for i in 40: await esp.call(.05); if f.estado == f.E.LASER: ls = true; break
 		ok(ls, "abaixo de 10% prepara o laser"); await esp.call(.5); await foto.call("laser0"); ok(j.vida == 100.0, "a carga não fere"); await esp.call(.8); ok(f._laser.visible, "feixe aparece"); await foto.call("laser1"); await esp.call(.5); await foto.call("laser2"); await esp.call(1.0); ok(j.vida < 100 and j.vida > 25, "laser fere sem matar de uma vez (%d)" % j.vida)
 		f.set_physics_process(false); f._laser.apagar(); f._mudar(f.E.CACAR); f.vida = f.VIDA; j.vida = 100.0
-		ve.call(2, 5, 0, .1, -90, -.02); por_f.call(5, 5, .6, .1); await esp.call(.2); var v0: float = f.vida; j.especial(); await esp.call(.62); await foto.call("carga"); await esp.call(.4); await foto.call("raio"); await esp.call(1.1); await foto.call("fim"); ok(f.vida < v0 - 200, "raio do joia fere o Facef (%d)" % (v0 - f.vida)); ok(j.recarga_esp > 5, "especial em recarga")
+		ve.call(2, 5, 0, .1, -90, -.02); por_f.call(5, 5, .6, .1); await esp.call(.2); f.vida = f.VIDA; var v0: float = f.vida; j.especial(); await esp.call(.3); ok(n.em_cena, "a Lua começa")
+		for i in 400: if n.em_cena: await esp.call(.1)
+		ok(not n.em_cena and absf(f.vida - v0 * .5) < 60, "a Lua tira metade (%d para %d)" % [v0, f.vida])
 	if id == "liro":
 		ve.call(2, 5, 0, .1, -90, -.03); por_f.call(5, 5, 0, .1); await esp.call(.3); await foto.call("doze"); Input.action_press("mirar"); await esp.call(.4); await foto.call("mira"); var v0: float = f.vida; j.atirar(); await st.process_frame; await st.process_frame; await foto.call("tiro"); await esp.call(.12); await foto.call("tiro2"); ok(f.vida < v0 - 90, "escopeta fere (%d)" % (v0 - f.vida)); await esp.call(.55); await foto.call("bombeia"); ok(j.balas == 7, "tubo de 8"); Input.action_release("mirar")
 	if id == "china":
