@@ -24,7 +24,7 @@ func _ready() -> void:
 func especial(id: String, t: float, resta := 2, reator := false) -> void:
 	var d: Dictionary = Elenco.L[id]
 	if reator: _esp.text = "%s   Reator Stark %s" % [d.nome, Jogo.tecla("especial")]; _esp.modulate.a = 1.0; return
-	var n: String = {"protesto": "Protesto ×%d" % resta, "joia": "Lua ×%d" % resta, "satelite": "Satélite ×%d" % resta, "helicoptero": "Helicóptero ×%d" % resta, "livro": "Submundo ×%d" % resta, "mercado": "Touro e urso"}.get(d.especial, "")
+	var n: String = {"protesto": "Protesto ×%d" % resta, "joia": "Lua ×%d" % resta, "satelite": "Satélite ×%d" % resta, "helicoptero": "Helicóptero ×%d" % resta, "livro": "Submundo ×%d" % resta, "colapso": "Black Monday ×%d" % resta}.get(d.especial, "")
 	_esp.text = d.nome if n == "" else "%s   %s %s" % [d.nome, n, ("" if d.especial in Satelite.CENAS and resta <= 0 else Jogo.tecla("especial")) if t <= 0 else "%ds" % ceili(t)]; _esp.modulate.a = 1.0 if t <= 0 and (not d.especial in Satelite.CENAS or resta > 0) else .55
 func saude(v: float, comida: String, n: int) -> void:
 	_vida.value = lerpf(_vida.value, v, .2); _vn.text = "%d" % ceili(v); (_vida.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = Color(.75, .10, .06) if v < 35 else Color(.55, .62, .22).lerp(Color(.80, .42, .10), 1 - (v - 35) / 65)

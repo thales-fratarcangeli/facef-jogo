@@ -581,7 +581,7 @@ func disparar_cena(tipo: String, quem: int) -> void:
 	if Rede.ativo and Rede.host: Rede.r_cena.rpc(tipo, quem)
 	if not Rede.ativo or quem == multiplayer.get_unique_id(): jogador.gastou(tipo) # só conta quando a cena começa mesmo
 	if tipo == "katana" and not onibus: return
-	var s: Satelite = {"helicoptero": Helicoptero, "katana": Katana, "reator": Reator, "protesto": Protesto, "joia": Lua, "livro": Submundo}.get(tipo, Satelite).new(); s.nivel = self; if tipo in ["katana", "reator"]: s.quem = quem
+	var s: Satelite = {"helicoptero": Helicoptero, "katana": Katana, "reator": Reator, "protesto": Protesto, "joia": Lua, "livro": Submundo, "colapso": Colapso}.get(tipo, Satelite).new(); s.nivel = self; if tipo in ["katana", "reator"]: s.quem = quem
 	if tipo == "reator": reator_usado = true
 	add_child(s)
 func ir_onibus(pular := false) -> void:

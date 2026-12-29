@@ -33,7 +33,7 @@ func rodar(n) -> void:
 	if itens.size() > 0: itens[0].acao.call(j); ok(j.kits == 1 and not itens[0].visible, "recolhe comida")
 	ok(is_equal_approx(j.hud._vida.value, j.vida) or absf(j.hud._vida.value - j.vida) < 2, "barra de vida acompanha (%d)" % j.hud._vida.value); j.vida = 100.0
 	if id == "ceo":
-		ve.call(3, 5, 0, .1, -90, -.12); por_f.call(8, 5, 0, .1); await esp.call(.3); j.especial(); await esp.call(1.7); await foto.call("mercado"); var tp: Array = n.bichos.map(func(x): return x.tipo); ok("touro" in tp and "urso" in tp, "invoca touro e urso %s" % [tp])
+		ve.call(3, 5, 0, .1, -90, -.12); por_f.call(8, 5, 0, .1); await esp.call(.3); n.invocar_mercado(); await esp.call(1.7); await foto.call("mercado"); var tp: Array = n.bichos.map(func(x): return x.tipo); ok("touro" in tp and "urso" in tp, "invoca touro e urso %s" % [tp])
 		for t in ["touro", "urso"]:
 			var b = null
 			for x in n.bichos: if x.tipo == t: b = x

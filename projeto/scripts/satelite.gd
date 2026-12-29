@@ -1,6 +1,6 @@
 class_name Satelite extends Node3D
 ## Especial do Talão: notebook, satélite em órbita e um raio que tira metade da vida do Facef. Todos assistem.
-const PALCO := Vector3(-300, 0, -300); const ORBITA := Vector3(-300, 2000, -300); const RECARGA := 90.0; const CENAS := ["satelite", "helicoptero", "protesto", "joia", "livro"]; const USOS := 2 # vezes no jogo inteiro, mesmo morrendo e renascendo
+const PALCO := Vector3(-300, 0, -300); const ORBITA := Vector3(-300, 2000, -300); const RECARGA := 90.0; const CENAS := ["satelite", "helicoptero", "protesto", "joia", "livro", "colapso"]; const USOS := 2 # vezes no jogo inteiro, mesmo morrendo e renascendo
 const TERRA := """shader_type spatial; render_mode unshaded, cull_disabled;
 varying vec3 n; varying vec3 mundo; uniform vec3 eixo=vec3(1,0,0); uniform vec3 topo=vec3(0,1,0); uniform float lado=1.0; uniform float racha=0.0;
 float h(vec3 p){ p=fract(p*.3183+.1); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
@@ -166,7 +166,9 @@ func _impacto(f) -> void:
 		await _esp(1.6)
 func _fim() -> void:
 	for x in _parados: if is_instance_valid(x[0]): x[0].set_physics_process(x[1] or (x[0] is Criatura and x[0].estado == x[0].E.MORTO))
-	var j = nivel.jogador; nivel.em_cena = false; j.camera.make_current(); j.set_process(true); j.set_physics_process(true); nivel.hud.cena(false); nivel.hud.morreu(j.morto); j.tremer(.6); queue_free()
+	var j = nivel.jogador; nivel.em_cena = false; j.camera.make_current(); j.set_process(true); j.set_physics_process(true); nivel.hud.cena(false); nivel.hud.morreu(j.morto); j.tremer(.6)
+	if not nivel.onibus: nivel._portais() # a câmera saiu do palco: mostra a sala na hora, sem piscar
+	queue_free()
 func _voz(id: String, minimo := 0.0, texto := "") -> void:
 	## Legenda e voz gravada, pelo tempo da fala.
 	if _pulou: return

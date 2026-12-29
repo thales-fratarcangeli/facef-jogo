@@ -13,7 +13,8 @@ dupla bus2 27998 talao positanga "--onibus --curto" & so motos "--motos --person
 dupla povo 27997 apu ceo & so apu --personagem=apu & wait
 so chegada "--posto --chegada --personagem=apu" & so cenas "--posto --luta --filma --personagem=ceo" & wait
 dupla final 27991 china talao "--posto --final" & wait
-so luae "--especiais --estrada --personagem=positanga" & so livroe "--especiais --estrada --personagem=china" & so grafico --grafico & wait ) &
+so luae "--especiais --estrada --personagem=positanga" & so livroe "--especiais --estrada --personagem=china" & so colapsoe "--especiais --estrada --personagem=ceo" & wait
+so colapso "--especiais --personagem=ceo" & so grafico --grafico & wait ) &
 ( so mapa "--mapa --personagem=apu" & so protesto "--protesto --personagem=apu" & so protestoe "--protesto --estrada --personagem=apu" & wait
 so katana "--katana --personagem=liro" & so reator_so "--reator --personagem=liro" & so estrada "--reator --estrada --personagem=apu" & wait
 abrede abonline 27994 & so talao --personagem=talao & wait
